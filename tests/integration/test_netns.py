@@ -93,7 +93,7 @@ def net(tmp_path_factory):
         time.sleep(1)
         mac = sh("cat", "/sys/class/net/eth0/address", ns="printer").stdout.strip()
         # an unrelated table owned by someone else; must survive everything OctoShield does
-        sh("nft", "-f", "-", ns="gw", inp="table inet other { chain c { type filter hook forward priority 10; } }")
+        sh("nft", "-f", "-", ns="gw", inp="table inet other {\n chain c {\n  type filter hook forward priority 10;\n }\n}\n")
         yield {"mac": mac, "state": str(tmp_path_factory.mktemp("etc-octoshield"))}
     finally:
         for p in locals().get("servers", []):
