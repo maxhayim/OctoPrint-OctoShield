@@ -1,7 +1,9 @@
 # v0.1.0 — First Release
 
-**Not yet verified on hardware.** OctoShield 0.1.0 has passed its automated tests but has **not yet been verified on real
-hardware** (UniFi Cloud Gateway Ultra, an OctoPi acting as gateway, or physical printers). Start in Monitor
+**Hardware status.** OctoShield 0.1.0 installs and runs on a Raspberry Pi 4 (OctoPi 1.1.0, Debian 12 arm64, Python 3.11.2, OctoPrint 2.0.2) with a USB printer and no firewall
+provider. Enforcement is tested with real nftables in Linux network namespaces (CI). It has **not yet been
+tested on real firewall hardware** (UniFi Cloud Gateway Ultra, an OctoPi acting as a printer's gateway) or
+with network-connected printers. Start in Monitor
 Mode and read the [recovery guide](https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/recovery.md)
 before enabling Strict Mode.
 

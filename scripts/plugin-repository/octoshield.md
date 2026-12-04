@@ -1,8 +1,8 @@
 ---
 # DRAFT for a pull request to https://github.com/OctoPrint/plugins.octoprint.org (_plugins/octoshield.md).
 # Not submitted. Check every field against the repository's current template before submitting, and do not
-# submit until the plugin has been tested on real hardware. Screenshots are deliberately omitted until real
-# ones from a hardware test exist.
+# submit until you are happy with the hardware testing so far. Real screenshots from a Raspberry Pi 4 are in
+# docs/screenshots/ (no provider configured, so counts are zero); add them per the template if wanted.
 layout: plugin
 
 id: octoshield
@@ -52,4 +52,4 @@ generated for you to apply.
 * Status that never over-claims: "Protected — Verified" only when the firewall provably holds the policy.
 * No cloud, accounts or telemetry. Outbound alert channels are off by default.
 
-**Pre-release:** not yet verified on real gateway or printer hardware. Start in Monitor Mode.
+**Hardware status:** runs on a Raspberry Pi 4 with OctoPrint 2.0.2; not yet tested on real firewall hardware or with network-connected printers. Start in Monitor Mode.

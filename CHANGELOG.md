@@ -6,7 +6,7 @@ All notable changes to OctoShield are documented here. The format follows
 
 ## [0.1.0] — First Release
 
-First public version. Not yet verified on real gateway or printer hardware.
+First public version. Runs on a Raspberry Pi 4 with OctoPrint 2.0.2; not yet tested on real firewall hardware or network-connected printers.
 
 ### Added
 - Monitor, Privacy and Strict protection modes per printer; Isolated network guidance; time-limited

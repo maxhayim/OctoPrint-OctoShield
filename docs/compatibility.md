@@ -5,10 +5,11 @@
 | Component | Version | How |
 |---|---|---|
 | OctoPrint | 2.0.2 | End-to-end test: real server, virtual printer, simulated provider (macOS host, Python 3.12) |
-| Python | 3.12 | Unit and e2e tests. CI runs unit tests on 3.9, 3.11, 3.12 and 3.13 |
-| nftables | Ubuntu runner version | Enforcement tests in network namespaces (CI only, not on a Raspberry Pi) |
+| Raspberry Pi 4 | OctoPi 1.1.0, Debian 12 arm64, Python 3.11.2, OctoPrint 2.0.2 | Installed from the release wheel, loads and runs without errors, UI checked (provider None, USB printer). No enforcement on the Pi |
+| Python | 3.11, 3.12 | Pi above; unit and e2e tests. CI runs unit tests on 3.9, 3.11, 3.12 and 3.13 |
+| nftables | 1.1.6 (Ubuntu runner) | Enforcement tests in network namespaces (CI only, not yet on a Raspberry Pi gateway) |
 | UniFi Integration API | — | **Mocked only.** Not yet run against a real Cloud Gateway Ultra |
-| Printers | — | **None yet.** No physical printer has been tested |
+| Printers | Creality Ender-3 (USB) | Connected to the Pi above. USB printers have no network traffic, so this does not test protection. No network-connected printer tested yet |
 
 "Verified" here means exactly what the How column says. Everything else is expected to work by design
 but is untested. Please send a [printer report](../.github/ISSUE_TEMPLATE/printer_report.yml).

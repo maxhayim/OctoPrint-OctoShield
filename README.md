@@ -12,7 +12,8 @@
   <img alt="OctoPrint 2.0+" src="https://img.shields.io/badge/OctoPrint-2.0%2B-13c100">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-13c100">
   <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-0b3d00">
-  <img alt="Status: not hardware-verified" src="https://img.shields.io/badge/hardware-not%20yet%20verified-orange">
+  <img alt="Runs on Raspberry Pi 4" src="https://img.shields.io/badge/Raspberry%20Pi%204-tested-13c100">
+  <img alt="Firewall hardware: not yet tested" src="https://img.shields.io/badge/firewall%20hardware-not%20yet%20tested-orange">
 </p>
 
 OctoShield is network security, firewall management and privacy auditing for 3D printers, native to
@@ -23,16 +24,26 @@ It is a companion to [OctoPTZ](https://github.com/maxhayim/OctoPrint-OctoPTZ) an
 on its own: neither is required.
 
 > [!IMPORTANT]
-> **Hardware testing notice.** Version 0.1.0 has been tested with automated tests only: unit tests, a
-> mocked UniFi Integration API, a real OctoPrint 2.0.2 server with the virtual printer, and nftables
-> enforcement tests in Linux network namespaces (run in CI). It has **not yet been verified on a real
-> UniFi Cloud Gateway Ultra, a real OctoPi gateway or a real Bambu Lab, Prusa or Creality printer.** Start in
+> **Hardware testing notice.** Version 0.1.0 installs and runs on a Raspberry Pi 4 (OctoPi 1.1.0, Debian 12 arm64, Python 3.11.2, OctoPrint 2.0.2) driving a USB-connected
+> Creality Ender-3, with no firewall provider configured. Firewall enforcement is tested with real nftables in
+> Linux network namespaces (CI) and against a mocked UniFi Integration API. It has **not yet been tested on
+> a real UniFi Cloud Gateway Ultra, an OctoPi acting as a printer's gateway, or a network-connected Bambu
+> Lab, Prusa or Creality printer.** Start in
 > **Monitor Mode**, keep a way to reach your firewall that does not depend on OctoPrint, and read
 > [Recovery](docs/recovery.md) before using Strict Mode. Hardware reports are very welcome:
 > [printer report](.github/ISSUE_TEMPLATE/printer_report.yml) ·
 > [provider report](.github/ISSUE_TEMPLATE/firewall_provider_report.yml).
 
 ---
+
+## Screenshots
+
+Real screenshots from OctoShield 0.1.0 on a Raspberry Pi 4. No firewall provider is configured on that Pi and
+its printer is connected by USB, so every count is zero and traffic shows as "unknown" (not measured).
+
+| Overview | Devices | Firewall providers |
+|---|---|---|
+| ![Overview](docs/screenshots/overview.png) | ![Devices](docs/screenshots/devices.png) | ![Firewall providers](docs/screenshots/firewall-providers.png) |
 
 ## What it does
 
