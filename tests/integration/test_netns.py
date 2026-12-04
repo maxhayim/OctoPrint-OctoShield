@@ -31,7 +31,10 @@ NS = {k: f"os{k}{TAG}" for k in ("printer", "gw", "inet", "lan")}
 
 def sh(*args, ns=None, check=True, inp=None, timeout=30):
     cmd = (["ip", "netns", "exec", NS[ns]] if ns else []) + list(args)
-    return subprocess.run(cmd, input=inp, capture_output=True, text=True, check=check, timeout=timeout)
+    res = subprocess.run(cmd, input=inp, capture_output=True, text=True, timeout=timeout)
+    if check and res.returncode:
+        raise AssertionError(f"{' '.join(cmd)} exited {res.returncode}: {res.stderr.strip() or res.stdout.strip()}")
+    return res
 
 
 def helper(cmd, doc=None, state=None):
