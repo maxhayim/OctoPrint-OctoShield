@@ -1,6 +1,6 @@
 # v0.1.0 — First Release
 
-**Pre-release.** OctoShield 0.1.0 has passed its automated tests but has **not yet been verified on real
+**Not yet verified on hardware.** OctoShield 0.1.0 has passed its automated tests but has **not yet been verified on real
 hardware** (UniFi Cloud Gateway Ultra, an OctoPi acting as gateway, or physical printers). Start in Monitor
 Mode and read the [recovery guide](https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/recovery.md)
 before enabling Strict Mode.

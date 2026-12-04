@@ -3,8 +3,9 @@
 1. Update `version` in `pyproject.toml` and `octoprint_octoshield/__init__.py`, `CHANGELOG.md` and
    `RELEASE_NOTES.md` (its first line is the release title).
 2. All CI workflows green (Test: unit, e2e, netns. Build. Security).
-3. Hardware status: if the release has not been verified on real hardware, it stays a **pre-release** and the
-   README notice stays.
+3. Hardware status: until a release has been verified on real hardware, the README notice and the hardware
+   warning in `RELEASE_NOTES.md` stay. Whether it ships as a pre-release or a stable release is the
+   maintainer's decision (0.1.0 was published as stable).
 4. The maintainer tags `vX.Y.Z` and pushes the tag. `release.yml` builds wheel + sdist + `SHA256SUMS.txt` and
    creates a **draft** pre-release.
 5. The maintainer reviews the draft and publishes it by hand. OctoPrint's software-update hook follows GitHub

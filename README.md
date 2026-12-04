@@ -12,7 +12,7 @@
   <img alt="OctoPrint 2.0+" src="https://img.shields.io/badge/OctoPrint-2.0%2B-13c100">
   <img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-13c100">
   <img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-0b3d00">
-  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
+  <img alt="Status: not hardware-verified" src="https://img.shields.io/badge/hardware-not%20yet%20verified-orange">
 </p>
 
 OctoShield is network security, firewall management and privacy auditing for 3D printers, native to
