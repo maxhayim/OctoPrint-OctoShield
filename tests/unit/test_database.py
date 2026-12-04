@@ -107,3 +107,14 @@ def test_state_and_alerts(db):
     assert db.recent_alert("d", 0) and db.alerts_since(0) == 1
     db.acknowledge_alerts()
     assert db.alerts(unacknowledged=True) == []
+
+
+def test_timeseries_buckets(tmp_path):
+    from octoprint_octoshield.database import Database
+    d = Database(str(tmp_path / "ts.db"))
+    rows = [{"ts": t, "printer_id": "p1", "direction": "out", "proto": "tcp", "remote_ip": "203.0.113.5",
+             "remote_port": 443, "action": "observed", "bytes_out": 10, "bytes_in": 20, "packets": 1,
+             "count": 1, "source": "test"} for t in (7200, 7300, 10900)]
+    d.add_observations(rows)
+    series = d.timeseries(0, 3600)
+    assert [(s["t"], s["n"]) for s in series] == [(7200, 2), (10800, 1)]

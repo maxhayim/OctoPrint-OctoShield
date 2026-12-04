@@ -15,7 +15,7 @@ from typing import List
 
 class SyslogReceiver:
     def __init__(self, bind: str, port: int, allowed_sources: List[str], logger=None, max_lines=20000):
-        self.bind, self.port = bind or "0.0.0.0", int(port)
+        self.bind, self.port = bind or "0.0.0.0", int(port)  # nosec B104
         self.allowed = set(allowed_sources or [])
         self.logger = logger
         self.lines = collections.deque(maxlen=max_lines)

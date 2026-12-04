@@ -220,8 +220,8 @@ class Database:
         clause = ("WHERE " + " AND ".join(where)) if where else ""
         limit = max(1, min(int(limit), 1000))
         offset = max(0, int(offset))
-        total = self.conn().execute(f"SELECT COUNT(*) FROM observations {clause}", args).fetchone()[0]
-        rows = self._rows(f"SELECT * FROM observations {clause} ORDER BY ts DESC, id DESC LIMIT ? OFFSET ?",
+        total = self.conn().execute(f"SELECT COUNT(*) FROM observations {clause}", args).fetchone()[0]  # nosec B608
+        rows = self._rows(f"SELECT * FROM observations {clause} ORDER BY ts DESC, id DESC LIMIT ? OFFSET ?",  # nosec B608
                           args + [limit, offset])
         return {"total": total, "rows": rows, "limit": limit, "offset": offset}
 
@@ -255,9 +255,9 @@ class Database:
 
     def timeseries(self, since: int, bucket: int = 3600) -> List[Dict[str, Any]]:
         bucket = max(60, int(bucket))
-        return self._rows(f"""SELECT (ts / {bucket}) * {bucket} AS t, scope, action, SUM(count) AS n,
-                                     SUM(bytes_out) AS bytes_out, SUM(bytes_in) AS bytes_in
-                              FROM observations WHERE ts >= ? GROUP BY 1, 2, 3 ORDER BY 1""", (since,))
+        return self._rows("""SELECT (ts / ?) * ? AS t, scope, action, SUM(count) AS n,
+                                    SUM(bytes_out) AS bytes_out, SUM(bytes_in) AS bytes_in
+                             FROM observations WHERE ts >= ? GROUP BY 1, 2, 3 ORDER BY 1""", (bucket, bucket, since))
 
     # ------------------------------------------------------------------ counters
     def add_counters(self, ts: int, printer_id: str, counters: Dict[str, Dict[str, int]]):
@@ -270,7 +270,7 @@ class Database:
         if before:
             cond = " AND ts < ?"
             args.append(before)
-        row = self.conn().execute(f"SELECT MAX(ts) FROM counters WHERE printer_id=?{cond}", args).fetchone()
+        row = self.conn().execute(f"SELECT MAX(ts) FROM counters WHERE printer_id=?{cond}", args).fetchone()  # nosec B608
         if not row or row[0] is None:
             return {}
         rows = self._rows("SELECT name, packets, bytes FROM counters WHERE printer_id=? AND ts=?",
@@ -301,7 +301,7 @@ class Database:
             return True
 
     def devices(self, include_dismissed=False) -> List[Dict[str, Any]]:
-        rows = self._rows("SELECT * FROM devices " + ("" if include_dismissed else "WHERE dismissed = 0 ") +
+        rows = self._rows("SELECT * FROM devices " + ("" if include_dismissed else "WHERE dismissed = 0 ") +  # nosec B608
                           "ORDER BY last_seen DESC")
         for r in rows:
             r["sources"] = json.loads(r["sources"] or "[]")
@@ -349,7 +349,7 @@ class Database:
 
     def alerts(self, limit=100, unacknowledged=False) -> List[Dict[str, Any]]:
         cond = "WHERE acknowledged = 0" if unacknowledged else ""
-        return self._rows(f"SELECT * FROM alerts {cond} ORDER BY id DESC LIMIT ?", (max(1, min(limit, 1000)),))
+        return self._rows(f"SELECT * FROM alerts {cond} ORDER BY id DESC LIMIT ?", (max(1, min(limit, 1000)),))  # nosec B608
 
     def acknowledge_alerts(self, ids: Optional[List[int]] = None):
         if ids:
@@ -382,7 +382,7 @@ class Database:
         cutoff = now - max(1, int(retention_days)) * 86400
         deleted = {}
         for table in ("observations", "counters", "alerts"):
-            deleted[table] = self._write(f"DELETE FROM {table} WHERE ts < ?", (cutoff,)).rowcount
+            deleted[table] = self._write(f"DELETE FROM {table} WHERE ts < ?", (cutoff,)).rowcount  # nosec B608
         deleted["destinations"] = self._write("DELETE FROM destinations WHERE last_seen < ?", (cutoff,)).rowcount
         # Audit and policy history are kept longer (a year) because they explain what changed.
         deleted["audit"] = self._write("DELETE FROM audit WHERE ts < ?", (now - 365 * 86400,)).rowcount

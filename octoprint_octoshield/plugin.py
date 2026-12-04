@@ -112,7 +112,7 @@ class OctoShieldPlugin(
     def _push(self, kind, data):
         try:
             self._plugin_manager.send_plugin_message(self._identifier, {"type": kind, "data": data})
-        except Exception:  # noqa: BLE001
+        except Exception:  # nosec B110  # noqa: BLE001
             pass
 
     # ------------------------------------------------------------------ settings

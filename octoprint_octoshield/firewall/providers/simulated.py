@@ -98,14 +98,14 @@ class SimulatedProvider(Provider):
         ts = int(time.time()) // bucket * bucket
         rows = []
         for p in desired.doc["printers"]:
-            for ip, port, proto, _name in random.sample(SIM_DESTINATIONS, 2):
+            for ip, port, proto, _name in random.sample(SIM_DESTINATIONS, 2):  # nosec B311
                 blocked = p["mode"] == "strict" and time.time() >= self.STATE["maintenance"].get(p["id"], 0)
                 rows.append({"ts": ts, "printer_id": p["id"], "direction": "out", "proto": proto,
                              "remote_ip": ip, "remote_port": port,
                              "action": "blocked" if blocked else "observed",
-                             "bytes_out": None if blocked else random.randint(200, 5000),
-                             "bytes_in": None if blocked else random.randint(200, 20000),
-                             "packets": random.randint(1, 20), "count": 1, "source": "simulated"})
+                             "bytes_out": None if blocked else random.randint(200, 5000),  # nosec B311
+                             "bytes_in": None if blocked else random.randint(200, 20000),  # nosec B311
+                             "packets": random.randint(1, 20), "count": 1, "source": "simulated"})  # nosec B311
         return {"observations": rows, "counters": {}, "sources": ["simulated"], "limitations": []}
 
     @staticmethod

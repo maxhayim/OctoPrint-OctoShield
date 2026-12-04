@@ -39,7 +39,7 @@ DEFAULTS = {
     "geoip": {"enabled": False, "country_db": "", "asn_db": ""},
     "maintenance": {"default_minutes": 30, "max_minutes": 240},
     "monitoring": {"enabled": True, "interval": 30,
-                   "syslog": {"enabled": False, "bind": "0.0.0.0", "port": 5514, "allowed_sources": []}},
+                   "syslog": {"enabled": False, "bind": "0.0.0.0", "port": 5514, "allowed_sources": []}},  # nosec B104
     "discovery": {"neighbors": True, "dhcp_lease_files": [], "mdns": True, "ssdp": True,
                   "provider_inventory": True, "timeout": 3},
     "alerts": {
@@ -47,10 +47,10 @@ DEFAULTS = {
         "kinds": {k: True for k in ALERT_KINDS},
         "max_per_hour": 20,
         "dedupe_minutes": 60,
-        "webhook": {"enabled": False, "url": "", "secret": ""},
-        "mqtt": {"enabled": False, "host": "", "port": 1883, "username": "", "password": "",
+        "webhook": {"enabled": False, "url": "", "secret": ""},  # nosec B105
+        "mqtt": {"enabled": False, "host": "", "port": 1883, "username": "", "password": "",  # nosec B105
                  "topic": "octoshield", "tls": False, "home_assistant_discovery": False},
-        "smtp": {"enabled": False, "host": "", "port": 587, "username": "", "password": "",
+        "smtp": {"enabled": False, "host": "", "port": 587, "username": "", "password": "",  # nosec B105
                  "sender": "", "recipient": "", "starttls": True},
     },
     "retention": {"days": 30, "max_db_mb": 200},

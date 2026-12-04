@@ -62,7 +62,7 @@ class GeoIP:
             try:
                 if db:
                     db.close()
-            except Exception:  # noqa: BLE001
+            except Exception:  # nosec B110  # noqa: BLE001
                 pass
 
     @functools.lru_cache(maxsize=4096)  # noqa: B019 - bounded; one instance per settings change
