@@ -280,7 +280,7 @@ def render(policy):
         "\tset maint_dst6 { type ipv6_addr . ipv6_addr; flags timeout; }",
         "\tset maint_macdst4 { type ether_addr . ipv4_addr; flags timeout; }",
         "\tset maint_macdst6 { type ether_addr . ipv6_addr; flags timeout; }",
-        "\tchain meta {",
+        "\tchain marker {",
         f"\t\tcounter comment \"octoshield owner={policy['owner']} gen={policy['generation']} "
         f"hash={policy_hash(policy)}\"",
         "\t}",
@@ -532,7 +532,7 @@ def cmd_show(_doc=None):
 
 def parse_counters(nft_json):
     """{comment: {"packets": n, "bytes": n}} summed over rules sharing a comment,
-    plus the ownership marker from chain meta."""
+    plus the ownership marker from chain marker."""
     counters, marker = {}, None
     for item in (nft_json or {}).get("nftables", []):
         rule = item.get("rule")

@@ -59,7 +59,7 @@ reports Simulation Mode. Manual is at best Unverified.
 
 ```
 table inet octoshield {
-  chain meta     { comment "octoshield owner=<install id> gen=<n> hash=<sha256>" }
+  chain marker   { comment "octoshield owner=<install id> gen=<n> hash=<sha256>" }
   set lan4/lan6, maint_* (timeout flag)
   chain forward  { type filter hook forward priority -5; ...dispatch by MAC, then by IPv4/IPv6 source... }
   chain input    { type filter hook input  priority -5; ...printer → this host... }
