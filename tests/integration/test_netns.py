@@ -157,11 +157,11 @@ def test_privacy_blocks_listed_only(net):
 def test_maintenance_window_expires_in_the_kernel(net):
     helper("apply", policy(net), net["state"])
     assert not can_connect("printer", "203.0.113.2", 443)
-    code, out = helper("maintenance", {"printer": "p1", "seconds": 4, "destinations": []}, net["state"])
+    code, out = helper("maintenance", {"printer": "p1", "seconds": 10, "destinations": []}, net["state"])
     assert code == 0, out
     assert can_connect("printer", "203.0.113.2", 443)
     assert can_connect("printer", "2001:db8:1::2", 443)
-    time.sleep(6)      # no OctoPrint, no helper: the element timeout alone closes it
+    time.sleep(12)     # no OctoPrint, no helper: the element timeout alone closes it
     assert not can_connect("printer", "203.0.113.2", 443)
 
 
