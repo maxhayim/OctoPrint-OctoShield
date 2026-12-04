@@ -1,8 +1,4 @@
 ---
-# DRAFT for a pull request to https://github.com/OctoPrint/plugins.octoprint.org (_plugins/octoshield.md).
-# Not submitted. Check every field against the repository's current template before submitting, and do not
-# submit until you are happy with the hardware testing so far. Real screenshots from a Raspberry Pi 4 are in
-# docs/screenshots/ (no provider configured, so counts are zero); add them per the template if wanted.
 layout: plugin
 
 id: octoshield
@@ -12,9 +8,9 @@ authors:
 - Max Hayim
 license: AGPL-3.0-or-later
 
-date: 2026-12-03
+date: 2026-12-04
 
-homepage: https://maxhayim.github.io/OctoPrint-OctoShield/
+homepage: https://github.com/maxhayim/OctoPrint-OctoShield
 source: https://github.com/maxhayim/OctoPrint-OctoShield
 archive: https://github.com/maxhayim/OctoPrint-OctoShield/archive/main.zip
 
@@ -34,8 +30,17 @@ compatibility:
   - linux
   python: ">=3.9,<4"
 
-# Disclosure: this plugin was developed with substantial help from an AI coding assistant.
-# Use the repository's official attribute for this if one exists at submission time.
+screenshots:
+- url: /assets/img/plugins/octoshield/overview.png
+  alt: OctoShield overview tab
+  caption: Overview on a Raspberry Pi 4 with no firewall provider configured (counts are zero, traffic not measured)
+- url: /assets/img/plugins/octoshield/devices.png
+  alt: OctoShield devices tab
+  caption: Devices. Discovery is passive and never blocks new devices automatically
+- url: /assets/img/plugins/octoshield/firewall-providers.png
+  alt: OctoShield firewall provider settings
+  caption: Firewall providers, with planned ones clearly marked as not implemented
+
 attributes:
 - ai-developed
 
