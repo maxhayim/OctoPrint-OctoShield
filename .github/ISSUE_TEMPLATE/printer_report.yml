@@ -1,0 +1,33 @@
+name: Printer compatibility report
+description: Tell us how OctoShield works with your printer (hardware test results are very welcome)
+labels: [printer-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report what you **observed** (from Monitor Mode and your own testing), not what you assume.
+        Do not include serial numbers, access codes or account details.
+  - type: input
+    id: printer
+    attributes:
+      label: Printer make, model and firmware version
+    validations: {required: true}
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options: [Wi-Fi, Ethernet, USB to OctoPrint]
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode tested
+      options: [Monitor, Privacy, Strict, Maintenance]
+  - type: textarea
+    id: destinations
+    attributes:
+      label: Destinations observed in Monitor Mode (domains/ports, no IDs)
+  - type: textarea
+    id: result
+    attributes:
+      label: What worked and what broke (LAN printing, camera, slicer, firmware updates)?
+    validations: {required: true}

@@ -1,0 +1,26 @@
+:root { --green: #13c100; --dark: #0b3d00; --ink: #1d231b; --muted: #5b6658; --line: #dfe6dc; --bg: #fbfdfa; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+a { color: #0a7a00; }
+header { background: var(--dark); color: #fff; padding: 56px 20px 64px; text-align: center; }
+header img { width: 112px; height: 112px; }
+header h1 { font-size: 46px; margin: 12px 0 4px; letter-spacing: -0.5px; }
+header .tag { color: var(--green); font-size: 22px; font-weight: 600; margin: 0; }
+header .slogan { color: #cfe9c9; margin: 6px 0 26px; }
+.btn { display: inline-block; padding: 11px 20px; border-radius: 6px; background: var(--green); color: #fff; text-decoration: none; font-weight: 600; margin: 4px; }
+.btn.alt { background: transparent; border: 1px solid #8fbf86; }
+main { max-width: 960px; margin: 0 auto; padding: 0 20px 60px; }
+.notice { margin: -28px auto 32px; background: #fff7e6; border: 1px solid #f0c36d; border-radius: 8px; padding: 14px 18px; font-size: 15px; }
+h2 { color: var(--dark); margin-top: 44px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.card h3 { margin: 0 0 6px; color: var(--dark); }
+table { width: 100%; border-collapse: collapse; background: #fff; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { background: #f1f6ef; }
+.pill { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #e6f6e3; color: var(--dark); white-space: nowrap; }
+.pill.warn { background: #fff1d6; color: #7a4b00; }
+.pill.no { background: #eee; color: #555; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+pre { background: #0f1a0c; color: #d9f5d3; padding: 14px; border-radius: 8px; overflow-x: auto; }
+footer { border-top: 1px solid var(--line); text-align: center; color: var(--muted); font-size: 14px; padding: 24px 20px 40px; }

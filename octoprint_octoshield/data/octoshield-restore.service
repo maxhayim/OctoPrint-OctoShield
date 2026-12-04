@@ -1,0 +1,25 @@
+# OctoShield: reload the last confirmed OctoShield nftables table at boot.
+# Install (the administrator does this; OctoShield never installs services itself):
+#   sudo install -o root -g root -m 0644 octoshield-restore.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable octoshield-restore.service
+# Remove:
+#   sudo systemctl disable octoshield-restore.service && sudo rm /etc/systemd/system/octoshield-restore.service
+[Unit]
+Description=Restore OctoShield firewall rules
+Documentation=https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/recovery.md
+DefaultDependencies=no
+# nftables.service runs "flush ruleset" from /etc/nftables.conf, which would remove our table,
+# so load after it, and again whenever it is restarted.
+After=local-fs.target nftables.service
+PartOf=nftables.service
+Before=network-pre.target
+Wants=network-pre.target
+ConditionPathExists=/etc/octoshield/octoshield.nft
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/octoshield-helper boot
+
+[Install]
+WantedBy=sysinit.target nftables.service

@@ -1,0 +1,354 @@
+<div class="octoshield" id="octoshield_root" data-bind="visible: canView">
+    <div class="octoshield-header">
+        <img src="{{ url_for('plugin.octoshield.static', filename='img/octoshield.svg') }}" alt="" class="octoshield-logo">
+        <strong>OctoShield</strong> <span class="muted">Monitor. Protect. Control.</span>
+        <!-- ko if: overview() && overview().simulation -->
+        <span class="label label-inverse" title="The simulated provider enforces nothing; all traffic shown is invented">SIMULATION MODE</span>
+        <!-- /ko -->
+    </div>
+
+    <ul class="nav nav-pills octoshield-sections" data-bind="foreach: sections">
+        <li data-bind="css: {active: $parent.section() === id}"><a href="#" data-bind="click: $parent.show"><i class="fas" data-bind="css: icon"></i> <span data-bind="text: name"></span></a></li>
+    </ul>
+
+    <!-- ko if: pendingConfirm() -->
+    <div class="alert alert-block">
+        <strong>Keep the new firewall policy?</strong>
+        It will be rolled back automatically in <strong data-bind="text: OS.countdown(pendingConfirm().deadline) + (now() ? '' : '')"></strong>
+        <span data-bind="visible: pendingConfirm().by === 'kernel helper'">(enforced by the root helper, even if OctoPrint stops)</span>.
+        <button class="btn btn-success btn-small" data-bind="click: confirmPolicy, visible: canApply"><i class="fas fa-check"></i> Keep it</button>
+        <button class="btn btn-small" data-bind="click: function() { rollback() }, visible: canApply">Roll back now</button>
+    </div>
+    <!-- /ko -->
+
+    <!-- ================================================================ Overview -->
+    <div data-bind="visible: section() === 'overview'">
+        <!-- ko with: overview -->
+        <div class="row-fluid octoshield-cards">
+            <div class="span3 octoshield-card"><div class="octoshield-big" data-bind="text: status.overall.protected"></div><div>Protected printers</div></div>
+            <div class="span3 octoshield-card"><div class="octoshield-big" data-bind="text: status.overall.unprotected, css: {'text-error': status.overall.unprotected > 0}"></div><div>Not protected</div></div>
+            <div class="span3 octoshield-card">
+                <div class="octoshield-big" data-bind="text: summary.external.connections"></div>
+                <div>External connections seen <small class="muted" data-bind="text: '(' + hours + ' h)'"></small></div>
+            </div>
+            <div class="span3 octoshield-card"><div class="octoshield-big" data-bind="text: summary.external.blocked"></div><div>External connections blocked</div></div>
+        </div>
+        <div class="row-fluid octoshield-cards">
+            <div class="span3 octoshield-card">
+                <div class="octoshield-big" data-bind="text: $root.OS.bytes(summary.external.bytes_out)"></div>
+                <div>Sent to external <span class="muted" data-bind="visible: summary.external.bytes_out === null" title="The monitoring source does not measure bytes">(not measured)</span></div>
+            </div>
+            <div class="span3 octoshield-card">
+                <div class="octoshield-big" data-bind="text: $root.OS.bytes(summary.local.bytes_out === null && summary.local.bytes_in === null ? null : (summary.local.bytes_out || 0) + (summary.local.bytes_in || 0))"></div>
+                <div>Local traffic</div>
+            </div>
+            <div class="span3 octoshield-card"><div class="octoshield-big" data-bind="text: unverified_devices"></div><div>Unconfirmed devices</div></div>
+            <div class="span3 octoshield-card"><div class="octoshield-big" data-bind="text: maintenance_active"></div><div>Maintenance exceptions</div></div>
+        </div>
+
+        <table class="table table-condensed octoshield-status">
+            <thead><tr><th>Printer</th><th>Status</th><th>Mode</th><th>Why</th></tr></thead>
+            <tbody data-bind="foreach: status.printers">
+                <tr>
+                    <td data-bind="text: name || printer_id, attr: {title: printer_id}"></td>
+                    <td class="octoshield-nowrap"><span class="label" data-bind="css: $root.OS.STATE_CLASS[state]"><i class="fas" data-bind="css: $root.OS.STATE_ICON[state]"></i> <span data-bind="text: label"></span></span>
+                        <div class="muted octoshield-small" data-bind="visible: verified_at">verified <span data-bind="text: $root.OS.ago(verified_at)"></span> <span class="text-warning" data-bind="visible: verification_stale">(stale)</span></div></td>
+                    <td><span data-bind="text: applied_mode || 'not applied'"></span><span class="muted" data-bind="visible: mode !== applied_mode, text: ' → ' + mode"></span></td>
+                    <td><ul class="octoshield-reasons" data-bind="foreach: reasons"><li data-bind="text: $data"></li></ul></td>
+                </tr>
+            </tbody>
+        </table>
+        <p class="muted" data-bind="visible: status.printers.length === 0">No printers yet. Add one under <a href="#" data-bind="click: function() { $root.show('devices') }">Devices</a>.</p>
+
+        <div class="octoshield-meta">
+            <span>Provider: <strong data-bind="text: $root.providerLabel"></strong></span>
+            <span data-bind="visible: status.provider_error, text: status.provider_error" class="text-error"></span>
+            <span>Last verification: <strong data-bind="text: $root.OS.ago(status.verified_at)"></strong></span>
+            <span>Applied: <strong data-bind="text: $root.OS.time(status.applied_at)"></strong> <span data-bind="visible: status.applied_by, text: 'by ' + status.applied_by"></span></span>
+            <button class="btn btn-mini" data-bind="click: $root.verifyNow"><i class="fas fa-check-double"></i> Verify now</button>
+        </div>
+        <div class="octoshield-meta">
+            <span>Monitoring sources:
+                <strong data-bind="text: (monitoring.sources || []).join(', ') || 'none'"></strong></span>
+        </div>
+        <!-- ko if: (monitoring.limitations || []).length -->
+        <div class="alert alert-info octoshield-small"><strong>What OctoShield cannot see right now:</strong>
+            <ul data-bind="foreach: monitoring.limitations"><li data-bind="text: $data"></li></ul></div>
+        <!-- /ko -->
+        <!-- ko if: alerts.length -->
+        <h5>Recent alerts <a href="#" class="octoshield-small" data-bind="click: $root.ackAlerts">mark all read</a></h5>
+        <ul class="octoshield-alerts" data-bind="foreach: alerts">
+            <li data-bind="css: 'octoshield-sev-' + severity"><span class="muted" data-bind="text: $root.OS.ago(ts)"></span> <strong data-bind="text: title"></strong> <span data-bind="text: detail"></span></li>
+        </ul>
+        <!-- /ko -->
+        <!-- /ko -->
+        <p data-bind="visible: !overview() && loadingOverview()">Loading…</p>
+    </div>
+
+    <!-- ================================================================ Activity -->
+    <div data-bind="visible: section() === 'activity'">
+        <p class="muted octoshield-small" data-bind="visible: !canLogs()">You need the "View connection logs" permission.</p>
+        <form class="form-inline octoshield-filters" data-bind="submit: applyFilter, visible: canLogs">
+            <select class="input-medium" data-bind="options: printers, optionsText: 'name', optionsValue: 'id', optionsCaption: 'All printers', value: filter.printer"></select>
+            <select class="input-small" data-bind="value: filter.scope"><option value="">Any scope</option><option value="external">External</option><option value="local">Local</option></select>
+            <select class="input-small" data-bind="value: filter.action"><option value="">Any result</option><option value="observed">Observed</option><option value="attempted">Attempted</option><option value="blocked">Blocked</option></select>
+            <input type="text" class="input-mini" placeholder="Country" maxlength="2" data-bind="value: filter.country">
+            <input type="text" class="input-medium" placeholder="IP, domain or network" data-bind="value: filter.search">
+            <select class="input-small" data-bind="value: filter.hours"><option value="1">1 hour</option><option value="24">24 hours</option><option value="168">7 days</option><option value="720">30 days</option></select>
+            <button class="btn" type="submit"><i class="fas fa-filter"></i> Filter</button>
+        </form>
+        <div class="octoshield-chart" data-bind="foreach: chartBars, visible: chartBars().length">
+            <div class="octoshield-bar" data-bind="attr: {title: title}">
+                <span class="b-blocked" data-bind="style: {height: blocked + '%'}"></span>
+                <span class="b-ext" data-bind="style: {height: ext + '%'}"></span>
+                <span class="b-local" data-bind="style: {height: local + '%'}"></span>
+            </div>
+        </div>
+        <div class="octoshield-legend octoshield-small" data-bind="visible: chartBars().length"><span class="b-ext"></span> external <span class="b-local"></span> local <span class="b-blocked"></span> blocked</div>
+        <!-- ko with: stats -->
+        <div class="octoshield-countries octoshield-small" data-bind="visible: countries.length">
+            By estimated country:
+            <!-- ko foreach: countries -->
+            <a href="#" class="label" data-bind="click: function() { $root.filterCountry(country) }, text: country + ' ' + connections + (blocked ? ' (' + blocked + ' blocked)' : '')"></a>
+            <!-- /ko -->
+            <span class="muted">IP geolocation is an estimate; it does not show where data is stored.</span>
+        </div>
+        <!-- /ko -->
+        <table class="table table-condensed table-striped octoshield-activity" data-bind="visible: canLogs">
+            <thead><tr><th>Time</th><th>Printer</th><th>Dir</th><th>Destination</th><th>Domain</th><th>Country / network</th><th>Port</th><th>Result</th><th>Out</th><th>In</th><th>Source</th></tr></thead>
+            <tbody data-bind="foreach: activity">
+                <tr>
+                    <td class="octoshield-nowrap" data-bind="text: $root.OS.time(ts)"></td>
+                    <td data-bind="text: printer_id"></td>
+                    <td data-bind="text: direction"></td>
+                    <td class="octoshield-mono"><span data-bind="text: remote_ip"></span> <span class="label" data-bind="text: scope, css: {'label-warning': scope === 'external'}"></span></td>
+                    <td data-bind="text: domain || '—'"></td>
+                    <td><span data-bind="text: country || '—'"></span> <span class="muted" data-bind="visible: as_org, text: as_org ? ('AS' + asn + ' ' + as_org) : ''"></span></td>
+                    <td data-bind="text: (proto || '') + ' ' + (remote_port || '')"></td>
+                    <td><span class="label" data-bind="text: action, css: {'label-important': action === 'blocked', 'label-info': action === 'attempted'}"></span> <span class="muted" data-bind="visible: count > 1, text: '×' + count"></span></td>
+                    <td data-bind="text: $root.OS.bytes(bytes_out)"></td>
+                    <td data-bind="text: $root.OS.bytes(bytes_in)"></td>
+                    <td class="muted" data-bind="text: source"></td>
+                </tr>
+            </tbody>
+        </table>
+        <div data-bind="visible: canLogs">
+            <button class="btn btn-mini" data-bind="click: prevPage, enable: offset() > 0">‹ Newer</button>
+            <span class="octoshield-small" data-bind="text: activityTotal() ? (offset() + 1) + '–' + Math.min(offset() + pageSize, activityTotal()) + ' of ' + activityTotal() : 'No records'"></span>
+            <button class="btn btn-mini" data-bind="click: nextPage, enable: offset() + pageSize < activityTotal()">Older ›</button>
+        </div>
+        <p class="muted octoshield-small"><strong>Observed</strong>: traffic seen flowing. <strong>Attempted</strong>: a connection attempt was logged but its outcome is unknown. <strong>Blocked</strong>: a firewall rule dropped it. "unknown" bytes mean the source does not measure volume. Payloads are never recorded.</p>
+    </div>
+
+    <!-- ================================================================ Devices -->
+    <div data-bind="visible: section() === 'devices'">
+        <!-- ko ifnot: editing -->
+        <h5>Printers managed by OctoShield</h5>
+        <table class="table table-condensed">
+            <thead><tr><th>Name</th><th>Type</th><th>Addresses</th><th>MAC</th><th>Mode</th><th>Status</th><th></th></tr></thead>
+            <tbody data-bind="foreach: printers">
+                <tr>
+                    <td><strong data-bind="text: name"></strong><div class="muted octoshield-small" data-bind="text: (manufacturer || '') + ' ' + (model || '')"></div>
+                        <span class="label" data-bind="visible: !identity_confirmed" title="Manufacturer/model are inferred until you confirm them">identity unconfirmed</span></td>
+                    <td data-bind="text: connection === 'usb' ? 'USB/serial' : ecosystem"></td>
+                    <td class="octoshield-mono" data-bind="text: (ipv4 || []).concat(ipv6 || []).join(', ') || '—'"></td>
+                    <td class="octoshield-mono" data-bind="text: mac || '—'"></td>
+                    <td data-bind="text: mode"></td>
+                    <td><!-- ko with: $root.printerStatus(id) --><span class="label" data-bind="css: $root.OS.STATE_CLASS[state], text: label"></span><!-- /ko --></td>
+                    <td class="octoshield-nowrap">
+                        <button class="btn btn-mini" data-bind="click: $root.editPrinter, visible: $root.canDevices">Edit</button>
+                        <button class="btn btn-mini btn-danger" data-bind="click: $root.removePrinter, visible: $root.canDevices() && $root.canPolicies()"><i class="fas fa-trash-alt"></i></button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <button class="btn btn-primary" data-bind="click: function() { addPrinter() }, visible: canDevices"><i class="fas fa-plus"></i> Add printer manually</button>
+        <button class="btn" data-bind="click: discover, enable: !discovering(), visible: canDevices"><i class="fas fa-search"></i> <span data-bind="text: discovering() ? 'Looking…' : 'Discover devices'"></span></button>
+        <p class="muted octoshield-small">Discovery reads this host's neighbour table and DHCP leases, sends one mDNS and one SSDP query, and asks the firewall provider for its client list. It never scans ports or sweeps addresses. New devices are never blocked automatically.</p>
+
+        <h5 data-bind="visible: devices().length">Devices seen on the network</h5>
+        <table class="table table-condensed table-striped" data-bind="visible: devices().length">
+            <thead><tr><th>Name</th><th>Looks like</th><th>IPv4 / IPv6</th><th>MAC</th><th>Interface</th><th>Seen</th><th>Found by</th><th></th></tr></thead>
+            <tbody data-bind="foreach: devices">
+                <tr>
+                    <td data-bind="text: name || hostname || '—'"></td>
+                    <td><span data-bind="text: ecosystem || '—'"></span> <span class="muted octoshield-small" data-bind="visible: confidence, text: '(' + confidence + ')'"></span></td>
+                    <td class="octoshield-mono" data-bind="text: [ipv4, ipv6].filter(Boolean).join(' ')"></td>
+                    <td class="octoshield-mono" data-bind="text: mac || '—'"></td>
+                    <td data-bind="text: iface || '—'"></td>
+                    <td data-bind="text: $root.OS.ago(last_seen)"></td>
+                    <td class="octoshield-small" data-bind="text: (sources || []).join(', ')"></td>
+                    <td class="octoshield-nowrap">
+                        <span class="label label-success" data-bind="visible: $root.managedMac(mac)">managed</span>
+                        <button class="btn btn-mini" data-bind="click: $root.addPrinter, visible: !$root.managedMac(mac) && $root.canDevices()">Add as printer</button>
+                        <button class="btn btn-mini" data-bind="click: $root.dismissDevice, visible: $root.canDevices" title="Hide this device">Hide</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <!-- /ko -->
+
+        <!-- ko with: editing -->
+        <div class="octoshield-editor">
+            <h5 data-bind="text: _new() ? 'Add printer' : 'Edit ' + name()"></h5>
+            <form class="form-horizontal" onsubmit="return false;">
+                <div class="control-group"><label class="control-label">Name</label><div class="controls"><input type="text" maxlength="60" data-bind="value: name"></div></div>
+                <div class="control-group"><label class="control-label">Connection</label><div class="controls">
+                    <select data-bind="value: connection"><option value="network">Network printer</option><option value="usb">USB/serial printer (no network of its own)</option></select></div></div>
+                <div class="control-group"><label class="control-label">Ecosystem</label><div class="controls">
+                    <select data-bind="options: $root.OS.ECOSYSTEMS, value: ecosystem"></select>
+                    <input type="text" class="input-small" placeholder="Manufacturer" data-bind="value: manufacturer">
+                    <input type="text" class="input-small" placeholder="Model" data-bind="value: model">
+                    <label class="checkbox"><input type="checkbox" data-bind="checked: identity_confirmed"> I confirm this identity (otherwise it is shown as inferred)</label></div></div>
+                <div data-bind="visible: connection() === 'network'">
+                <div class="control-group"><label class="control-label">IPv4 address(es)</label><div class="controls"><textarea rows="1" data-bind="value: ipv4"></textarea>
+                    <span class="help-block">Use a DHCP reservation so the address does not change.</span></div></div>
+                <div class="control-group"><label class="control-label">IPv6 address(es)</label><div class="controls"><textarea rows="1" data-bind="value: ipv6"></textarea></div></div>
+                <div class="control-group"><label class="control-label">MAC address</label><div class="controls"><input type="text" class="octoshield-mono" placeholder="aa:bb:cc:dd:ee:ff" data-bind="value: mac">
+                    <span class="help-block">Strongly recommended: rules matched by MAC also cover IPv6 and address changes.</span></div></div>
+                <div class="control-group"><label class="control-label">Interface (optional)</label><div class="controls"><input type="text" class="input-small" placeholder="eth1" data-bind="value: iface"></div></div>
+                <div class="control-group"><label class="control-label">Protection mode</label><div class="controls">
+                    <!-- ko foreach: $root.OS.MODES -->
+                    <label class="radio"><input type="radio" data-bind="checkedValue: id, checked: $parent.mode, enable: $root.canPolicies"> <strong data-bind="text: name"></strong> — <span data-bind="text: text"></span></label>
+                    <!-- /ko -->
+                    <span class="help-block" data-bind="visible: mode() === 'privacy'">Endpoint blocking cannot guarantee privacy: anything not on the list is still allowed.</span></div></div>
+                <div class="control-group"><label class="control-label">Approved DNS servers</label><div class="controls"><textarea rows="1" data-bind="value: dns_servers, enable: $root.canPolicies"></textarea>
+                    <span class="help-block">In Strict Mode, DNS (53) and DNS-over-TLS (853) to any other server is blocked.</span></div></div>
+                <div class="control-group" data-bind="visible: mode() === 'privacy'"><label class="control-label">Block domains</label><div class="controls"><textarea rows="3" data-bind="value: block_domains, enable: $root.canPolicies"></textarea>
+                    <span class="help-block">One per line. Add the destinations you saw in Monitor Mode. OctoShield ships no vendor lists.</span></div></div>
+                <div class="control-group" data-bind="visible: mode() === 'privacy'"><label class="control-label">Block networks</label><div class="controls"><textarea rows="2" data-bind="value: block_external, enable: $root.canPolicies"></textarea></div></div>
+                <div class="control-group" data-bind="visible: mode() === 'strict'"><label class="control-label">External exceptions</label><div class="controls"><textarea rows="2" placeholder="203.0.113.5 tcp 443" data-bind="value: allow_external, enable: $root.canPolicies"></textarea>
+                    <span class="help-block">Address or network, optional protocol and ports. Prefer Maintenance Mode for updates.</span></div></div>
+                <div class="control-group"><label class="control-label">Local network</label><div class="controls">
+                    <label class="checkbox"><input type="checkbox" data-bind="checked: restrict_lan, enable: $root.canPolicies"> Only allow the local destinations below (do not trust the whole LAN)</label>
+                    <textarea rows="2" placeholder="192.168.1.10 tcp 8883" data-bind="value: allow_local, enable: $root.canPolicies"></textarea>
+                    <span class="help-block">Enforced only for traffic that crosses the firewall (another subnet/VLAN or this host).</span></div></div>
+                <div class="control-group"><label class="control-label">Logging</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: log"> Log blocked and new external connections (headers only, rate limited)</label></div></div>
+                </div>
+                <div class="control-group"><label class="control-label">Notes</label><div class="controls"><textarea rows="2" maxlength="200" data-bind="value: notes"></textarea></div></div>
+                <div class="alert alert-error" data-bind="visible: $root.editError, text: $root.editError"></div>
+                <div class="controls">
+                    <button class="btn btn-primary" data-bind="click: $root.savePrinter">Save</button>
+                    <button class="btn" data-bind="click: function() { $root.editing(null) }">Cancel</button>
+                    <span class="muted octoshield-small">Saving changes nothing on the firewall until you preview and apply.</span>
+                </div>
+            </form>
+        </div>
+        <!-- /ko -->
+    </div>
+
+    <!-- ================================================================ Policies -->
+    <div data-bind="visible: section() === 'policies'">
+        <div class="octoshield-meta">
+            <button class="btn btn-primary" data-bind="click: doPreview, enable: !previewing(), visible: canPolicies"><i class="fas fa-search"></i> Preview policy</button>
+            <button class="btn" data-bind="click: function() { rollback() }, visible: canApply"><i class="fas fa-undo"></i> Roll back last change</button>
+            <button class="btn" data-bind="click: verifyNow"><i class="fas fa-check-double"></i> Verify enforcement</button>
+        </div>
+        <!-- ko with: preview -->
+        <div class="octoshield-editor">
+            <h5>Policy preview <small class="octoshield-mono" data-bind="text: hash"></small> <span class="label" data-bind="visible: same_as_applied">same as applied</span></h5>
+            <ul data-bind="foreach: mode_changes"><li><strong data-bind="text: printer"></strong>: <span data-bind="text: (from || 'nothing') + ' → ' + to"></span></li></ul>
+            <!-- ko if: warnings.length -->
+            <div class="alert"><ul data-bind="foreach: warnings"><li data-bind="text: $data"></li></ul></div>
+            <!-- /ko -->
+            <ul data-bind="foreach: preview.summary || []"><li data-bind="text: $data"></li></ul>
+            <p data-bind="visible: preview.note, text: preview.note" class="text-info"></p>
+            <pre class="octoshield-preview" data-bind="text: preview.text"></pre>
+            <div class="alert alert-warning" data-bind="visible: printing">A print is running. The change will wait until it finishes unless you allow it below.</div>
+            <label class="checkbox"><input type="checkbox" data-bind="checked: $root.useConfirmWindow"> Roll back automatically unless I confirm within
+                <input type="number" min="30" max="3600" class="input-mini" data-bind="value: $root.confirmSeconds"> seconds (protects against locking yourself out)</label>
+            <label class="checkbox" data-bind="visible: printing"><input type="checkbox" data-bind="checked: $root.allowWhilePrinting"> Apply now even though a print is running</label>
+            <label class="checkbox"><input type="checkbox" data-bind="checked: $root.acknowledged"> <span data-bind="text: provider === 'manual' ? 'I have put these rules into my firewall myself (OctoShield cannot check them)' : 'I have reviewed this policy and approve applying it'"></span></label>
+            <button class="btn" data-bind="click: $root.dryRun, enable: !$root.applying()">Dry run</button>
+            <button class="btn btn-danger" data-bind="click: $root.doApply, enable: $root.acknowledged() && !$root.applying(), visible: $root.canApply"><i class="fas fa-shield-alt"></i> Apply policy</button>
+            <button class="btn" data-bind="click: function() { $root.preview(null) }">Discard</button>
+        </div>
+        <!-- /ko -->
+
+        <h5>Maintenance access</h5>
+        <!-- ko foreach: maintenanceList -->
+        <div class="alert alert-warning"><i class="fas fa-tools"></i> <strong data-bind="text: printer"></strong> has temporary internet access for <strong data-bind="text: left"></strong>
+            <span class="muted" data-bind="text: by === 'kernel' ? '(expiry enforced by the kernel)' : '(expiry enforced by OctoShield; also restored at the next start if OctoPrint is down)'"></span>
+            <button class="btn btn-mini" data-bind="click: function() { $root.endMaintenance(printer) }, visible: $root.canMaintenance">End now</button></div>
+        <!-- /ko -->
+        <form class="form-inline" data-bind="visible: canMaintenance, submit: startMaintenance">
+            <select class="input-medium" data-bind="options: printers, optionsText: 'name', optionsValue: 'id', value: maintPrinter"></select>
+            for <input type="number" min="1" max="240" class="input-mini" data-bind="value: maintMinutes"> minutes,
+            only to <input type="text" class="input-large" placeholder="all destinations (or list IPs)" data-bind="value: maintDestinations">
+            <button class="btn btn-warning" type="submit"><i class="fas fa-unlock"></i> Open maintenance access</button>
+        </form>
+
+        <h5>Policy history</h5>
+        <table class="table table-condensed">
+            <thead><tr><th>Time</th><th>User</th><th>Action</th><th>Provider</th><th>Policy</th><th>Result</th><th></th></tr></thead>
+            <tbody data-bind="foreach: history">
+                <tr><td data-bind="text: $root.OS.time(ts)"></td><td data-bind="text: user"></td><td data-bind="text: action"></td><td data-bind="text: provider"></td>
+                    <td class="octoshield-mono" data-bind="text: policy_hash || '—'"></td>
+                    <td><span class="label" data-bind="css: ok ? 'label-success' : 'label-important', text: ok ? 'ok' : 'failed'"></span></td>
+                    <td><button class="btn btn-mini" data-bind="visible: ok && action === 'apply' && $root.canApply(), click: $root.rollback">Restore</button></td></tr>
+            </tbody>
+        </table>
+
+        <details class="octoshield-danger" data-bind="visible: canApply() && canSecurity()">
+            <summary>Remove all OctoShield rules (deliberate cleanup)</summary>
+            <p>Disabling or uninstalling OctoShield leaves its firewall rules in place on purpose. To remove them, type <code>remove octoshield</code>:</p>
+            <input type="text" data-bind="value: removePhrase, valueUpdate: 'input'">
+            <button class="btn btn-danger" data-bind="click: removeAll, enable: removePhrase() === 'remove octoshield'">Remove rules</button>
+        </details>
+    </div>
+
+    <!-- ================================================================ Reports -->
+    <div data-bind="visible: section() === 'reports'">
+        <form class="form-inline" data-bind="visible: canExport">
+            Export the last <input type="number" min="1" max="365" class="input-mini" data-bind="value: reportDays"> days:
+            <button class="btn" data-bind="click: function() { exportReport('html') }"><i class="fas fa-print"></i> Printable HTML</button>
+            <button class="btn" data-bind="click: function() { exportReport('csv') }"><i class="fas fa-file-csv"></i> CSV</button>
+            <button class="btn" data-bind="click: function() { exportReport('json') }"><i class="fas fa-file-code"></i> JSON</button>
+        </form>
+        <p class="muted octoshield-small">Reports are generated on this OctoPrint host and downloaded by your browser. Nothing is uploaded anywhere.</p>
+        <h5>Alerts</h5>
+        <table class="table table-condensed table-striped">
+            <thead><tr><th>Time</th><th>Severity</th><th>Alert</th><th>Detail</th></tr></thead>
+            <tbody data-bind="foreach: alerts">
+                <tr data-bind="css: {muted: acknowledged}"><td class="octoshield-nowrap" data-bind="text: $root.OS.time(ts)"></td><td data-bind="text: severity"></td><td data-bind="text: title"></td><td data-bind="text: detail"></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ================================================================ Diagnostics -->
+    <div data-bind="visible: section() === 'diagnostics'">
+        <p data-bind="visible: !(canSecurity() || canProviders())" class="muted">You need the "Manage security settings" or "Manage firewall providers" permission.</p>
+        <button class="btn" data-bind="click: loadDiagnostics, visible: canSecurity() || canProviders()"><i class="fas fa-sync"></i> Refresh</button>
+        <button class="btn" data-bind="click: downloadDiagnostics, visible: canSecurity"><i class="fas fa-download"></i> Download report (secrets removed)</button>
+        <button class="btn" data-bind="click: downloadBackup, visible: canSecurity() && canExport()"><i class="fas fa-database"></i> Back up database</button>
+        <!-- ko with: diagnostics -->
+        <table class="table table-condensed octoshield-diag">
+            <tr><th>OctoShield</th><td data-bind="text: version + ' on Python ' + python + ' (' + platform + ')'"></td></tr>
+            <tr><th>Provider</th><td><span data-bind="text: provider"></span>
+                <ul data-bind="foreach: provider_diagnostics.problems || []"><li class="text-error" data-bind="text: $data"></li></ul>
+                <span class="text-success" data-bind="visible: provider_diagnostics.ok">Connected and consistent</span></td></tr>
+            <tr><th>Configuration</th><td><ul data-bind="foreach: config_problems"><li class="text-error" data-bind="text: $data"></li></ul><span data-bind="visible: !config_problems.length" class="text-success">No problems found</span></td></tr>
+            <tr><th>IPv6 coverage</th><td><!-- ko foreach: Object.keys(ipv6_coverage) --><span class="label" data-bind="text: $data + ': ' + $parent.ipv6_coverage[$data], css: $parent.ipv6_coverage[$data] === 'covered' ? 'label-success' : 'label-warning'"></span> <!-- /ko --></td></tr>
+            <tr><th>Database</th><td data-bind="text: $root.OS.bytes(database.size_bytes) + ', schema v' + database.schema_version"></td></tr>
+            <tr><th>GeoIP</th><td data-bind="text: geoip.available ? 'loaded' : (geoip.error || (geoip.library ? 'not configured' : 'maxminddb not installed'))"></td></tr>
+            <tr data-bind="visible: syslog"><th>Syslog receiver</th><td data-bind="text: syslog ? JSON.stringify(syslog) : ''"></td></tr>
+            <tr><th>Monitoring</th><td><span data-bind="text: (monitoring.sources || []).join(', ') || 'no sources'"></span><ul data-bind="foreach: monitoring.limitations || []"><li data-bind="text: $data"></li></ul></td></tr>
+        </table>
+        <h5>Provider capabilities</h5>
+        <table class="table table-condensed octoshield-small">
+            <thead><tr><th>Provider</th><th>Status</th><th>IPv4</th><th>IPv6</th><th>Monitoring</th><th>Verification</th><th>Maintenance expiry</th></tr></thead>
+            <tbody data-bind="foreach: providers">
+                <tr><td data-bind="text: name"></td>
+                    <td><span class="label" data-bind="text: implemented ? (simulated ? 'simulation' : 'available') : 'planned', css: implemented ? 'label-success' : ''"></span></td>
+                    <td data-bind="text: capabilities.ipv4"></td><td data-bind="text: capabilities.ipv6"></td>
+                    <td data-bind="text: capabilities.traffic_monitoring"></td><td data-bind="text: capabilities.policy_verification"></td>
+                    <td data-bind="text: capabilities.maintenance_expiry"></td></tr>
+            </tbody>
+        </table>
+        <h5>nftables helper installation</h5>
+        <p class="octoshield-small">OctoShield never installs privileged components itself. If you choose the nftables provider, run these once as an administrator (review them first):</p>
+        <pre class="octoshield-preview" data-bind="text: nftables_helper.install_commands.join('\n')"></pre>
+        <p class="octoshield-small">Bundled helper SHA-256: <code data-bind="text: nftables_helper.bundled_sha256"></code></p>
+        <!-- /ko -->
+    </div>
+</div>

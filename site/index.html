@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OctoShield — network security and privacy for OctoPrint</title>
+<meta name="description" content="Monitor what your 3D printers talk to and block what you don't want, with real firewall rules. An OctoPrint plugin. No cloud, no telemetry.">
+<meta property="og:title" content="OctoShield">
+<meta property="og:description" content="Monitor. Protect. Control. Network security and privacy for OctoPrint.">
+<meta property="og:image" content="social-preview.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="OctoShield logo">
+  <h1>OctoShield</h1>
+  <p class="tag">Monitor. Protect. Control.</p>
+  <p class="slogan">Your printer. Your network. Your data.</p>
+  <a class="btn" href="https://github.com/maxhayim/OctoPrint-OctoShield">View on GitHub</a>
+  <a class="btn alt" href="https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/installation.md">Installation guide</a>
+</header>
+<main>
+  <p class="notice"><strong>Pre-release.</strong> Version 0.1.0 has passed automated tests (including a real
+  OctoPrint server and nftables in Linux network namespaces) but has <strong>not yet been verified on real
+  gateway or printer hardware</strong>. Start in Monitor Mode.</p>
+
+  <p>OctoShield is an OctoPrint plugin that shows which services your 3D printers contact, and blocks what you
+  don't want them to contact, using real rules on a firewall you control. It is a companion to
+  <a href="https://github.com/maxhayim/OctoPrint-OctoPTZ">OctoPTZ</a> and OctoOptimizer, and needs neither.</p>
+
+  <h2>What it does</h2>
+  <div class="grid">
+    <div class="card"><h3>Monitor</h3>Per-printer connections: local or external, destination, port, country and network
+      from an offline database. Bytes only when measured, otherwise "unknown".</div>
+    <div class="card"><h3>Protect</h3>Privacy Mode blocks what you list. Strict Mode allows only local traffic and your
+      exceptions, for IPv4 and IPv6.</div>
+    <div class="card"><h3>Control</h3>Preview, approve, apply, verify, roll back. Nothing changes during a print.
+      Time-limited Maintenance Mode for firmware updates.</div>
+  </div>
+
+  <h2>Honest status</h2>
+  <p><span class="pill">Protected — Verified</span> only when a real firewall holds exactly the approved Strict policy,
+  the printer's traffic is seen crossing it, IPv6 is covered and the check is recent. Otherwise you see
+  <span class="pill warn">Protected — Unverified</span>, <span class="pill warn">Partially Protected</span>,
+  <span class="pill no">Monitoring Only</span> or another state, with the reasons. The simulator always says
+  <span class="pill no">Simulation Mode</span>.</p>
+
+  <h2>Firewall providers</h2>
+  <table>
+    <tr><th>Provider</th><th>Status</th><th>Where rules live</th></tr>
+    <tr><td>Linux nftables</td><td><span class="pill">implemented</span></td><td>The OctoPrint host, when it is the printer's gateway</td></tr>
+    <tr><td>UniFi (Cloud Gateway Ultra and other zone-based gateways)</td><td><span class="pill warn">implemented, not hardware-verified</span></td><td>Your UniFi gateway, via its local Integration API</td></tr>
+    <tr><td>Manual</td><td><span class="pill">implemented</span></td><td>Any firewall: generated nftables, iptables, OpenWrt or text rules</td></tr>
+    <tr><td>Simulated</td><td><span class="pill">implemented</span></td><td>Nowhere: demonstration only</td></tr>
+    <tr><td>OpenWrt, MikroTik, OPNsense, pfSense, Firewalla, iptables</td><td><span class="pill no">planned</span></td><td>Not implemented yet</td></tr>
+  </table>
+
+  <h2>Principles</h2>
+  <div class="grid">
+    <div class="card"><h3>No cloud</h3>No accounts, telemetry, analytics or ads. This page has no trackers either.</div>
+    <div class="card"><h3>No interception</h3>No ARP spoofing, DNS poisoning or TLS interception. No firmware changes.</div>
+    <div class="card"><h3>Least privilege</h3>OctoPrint stays unprivileged. A small root helper you install yourself does the rest.</div>
+    <div class="card"><h3>Rules stay put</h3>Protection does not vanish if OctoPrint stops. Removal is a deliberate step.</div>
+  </div>
+
+  <h2>Install</h2>
+  <p>OctoPrint → Settings → Plugin Manager → Get More → from URL:</p>
+  <pre>https://github.com/maxhayim/OctoPrint-OctoShield/archive/main.zip</pre>
+  <p>Then follow the setup wizard. Read the <a href="https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/installation.md">installation</a>
+  and <a href="https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/recovery.md">recovery</a> guides before enabling Strict Mode.</p>
+</main>
+<footer>
+  OctoShield is free software under the AGPL-3.0-or-later license, © Max Hayim.<br>
+  An independent community plugin, not affiliated with or endorsed by OctoPrint, Ubiquiti or any printer manufacturer.
+</footer>
+</body>
+</html>

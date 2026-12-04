@@ -1,0 +1,132 @@
+<div class="octoshield octoshield-wizard" id="wizard_octoshield_root">
+    <h3><img src="{{ url_for('plugin.octoshield.static', filename='img/octoshield.svg') }}" alt="" class="octoshield-logo"> OctoShield setup
+        <small data-bind="text: 'Step ' + step() + ' of ' + steps.length + ': ' + steps[step() - 1]"></small></h3>
+    <div class="progress"><div class="bar bar-success" data-bind="style: {width: (100 * step() / steps.length) + '%'}"></div></div>
+
+    <!-- 1 -->
+    <div data-bind="visible: step() === 1">
+        <p><strong>Your printer. Your network. Your data.</strong> OctoShield helps you control which servers your 3D printers can talk to, using a firewall you are authorised to manage.</p>
+        <ul>
+            <li>An OctoPrint plugin cannot see or block another device's traffic by itself. OctoShield works through a firewall: this host as the printer's gateway (nftables), a UniFi gateway, or rules you apply by hand.</li>
+            <li>It never intercepts traffic (no ARP spoofing, DNS poisoning or TLS interception) and never touches printer firmware.</li>
+            <li>Nothing is blocked until you preview a policy and approve it. Until then OctoShield only monitors.</li>
+            <li>All data stays on this OctoPrint host. No accounts, no cloud, no telemetry.</li>
+        </ul>
+    </div>
+    <!-- 2 -->
+    <div data-bind="visible: step() === 2">
+        <p>How does the printer reach the internet?</p>
+        <!-- ko foreach: topologies -->
+        <label class="radio"><input type="radio" data-bind="checkedValue: id, checked: $parent.topology"> <strong data-bind="text: name"></strong> — <span data-bind="text: text"></span></label>
+        <!-- /ko -->
+        <p class="help-block">Local networks (everything else counts as internet):</p>
+        <textarea rows="2" class="octoshield-mono" data-bind="value: lanText"></textarea>
+        <p class="help-block">Protected addresses (this host, gateway, your computers — never treated as printers):</p>
+        <textarea rows="2" class="octoshield-mono" data-bind="value: protectedText"></textarea>
+    </div>
+    <!-- 3 -->
+    <div data-bind="visible: step() === 3">
+        <!-- ko foreach: providerChoices -->
+        <label class="radio"><input type="radio" data-bind="checkedValue: id, checked: $parent.provider"> <strong data-bind="text: name"></strong> — <span data-bind="text: text"></span></label>
+        <!-- /ko -->
+        <p class="muted">Planned, not implemented yet: OpenWrt, MikroTik, OPNsense, pfSense, Firewalla, iptables (use Manual for these).</p>
+    </div>
+    <!-- 4 -->
+    <div data-bind="visible: step() === 4">
+        <div data-bind="visible: provider() === 'unifi'">
+            <p>Console URL <input type="url" class="input-large" placeholder="https://192.168.1.1" data-bind="value: unifiUrl"></p>
+            <p>Local API key <input type="password" autocomplete="new-password" class="input-large" data-bind="value: unifiKey">
+                <span class="help-block">Create it on the console under Settings → Control Plane → Integrations. No cloud account needed.</span></p>
+            <p>Trusted certificate file (recommended for self-signed consoles) <input type="text" class="input-large octoshield-mono" data-bind="value: unifiCa"></p>
+        </div>
+        <div data-bind="visible: provider() === 'nftables'">
+            <p>Install the root helper once (OctoShield never installs privileged components itself). Review, then run on this host:</p>
+            <pre class="octoshield-preview" data-bind="text: helperCommands"></pre>
+            <p class="help-block">Afterwards, make the rules survive a reboot: see docs/recovery.md, "Persistence".</p>
+        </div>
+        <p data-bind="visible: provider() === 'manual'">Manual rules need no connection. OctoShield will generate them for your firewall later.</p>
+        <p data-bind="visible: provider() === 'none'">Without a provider OctoShield can't observe or enforce anything. You can choose one later.</p>
+        <button class="btn" data-bind="click: testProvider, visible: provider() === 'unifi' || provider() === 'nftables' || provider() === 'simulated', enable: !busy()"><i class="fas fa-plug"></i> Test connection</button>
+        <pre class="octoshield-preview" data-bind="visible: testText, text: testText, css: testOk() ? 'text-success' : 'text-error'"></pre>
+    </div>
+    <!-- 5 -->
+    <div data-bind="visible: step() === 5">
+        <button class="btn" data-bind="click: discover, enable: !busy()"><i class="fas fa-search"></i> Discover devices</button>
+        <span class="muted octoshield-small">Neighbour table, DHCP leases, one mDNS and one SSDP query, provider inventory. No scanning.</span>
+        <table class="table table-condensed" data-bind="visible: devices().length">
+            <tbody data-bind="foreach: devices"><tr>
+                <td><label class="checkbox"><input type="checkbox" data-bind="checkedValue: $data, checked: $parent.chosen"> <span data-bind="text: name || hostname || ipv4"></span></label></td>
+                <td class="octoshield-mono" data-bind="text: [ipv4, mac].filter(Boolean).join(' · ')"></td>
+                <td data-bind="text: (ecosystem || '?') + (confidence ? ' (' + confidence + ')' : '')"></td></tr></tbody>
+        </table>
+        <p>Or add one manually: name <input type="text" class="input-small" data-bind="value: manualName"> IPv4 <input type="text" class="input-small" data-bind="value: manualIp"> MAC <input type="text" class="input-medium octoshield-mono" data-bind="value: manualMac">
+            <button class="btn btn-mini" data-bind="click: addManual">Add</button></p>
+        <ul data-bind="foreach: chosen"><li data-bind="text: (name || hostname || ipv4) + ' ' + (mac || '')"></li></ul>
+    </div>
+    <!-- 6 -->
+    <div data-bind="visible: step() === 6">
+        <p>Check each printer's identity. Manufacturer and model are only <em>inferred</em> from what the device announces until you confirm them.</p>
+        <table class="table table-condensed"><tbody data-bind="foreach: chosen"><tr>
+            <td><input type="text" class="input-medium" data-bind="value: name"></td>
+            <td><select class="input-small" data-bind="options: $root.OS.ECOSYSTEMS, value: ecosystem"></select></td>
+            <td class="octoshield-mono" data-bind="text: (ipv4 || '') + ' ' + (mac || 'no MAC')"></td>
+            <td><label class="checkbox"><input type="checkbox" data-bind="checked: confirmed"> confirmed</label></td></tr></tbody></table>
+        <p class="help-block">Give the printer a DHCP reservation on your router so its address stays the same.</p>
+    </div>
+    <!-- 7 -->
+    <div data-bind="visible: step() === 7">
+        <!-- ko foreach: OS.MODES -->
+        <label class="radio"><input type="radio" data-bind="checkedValue: id, checked: $parent.mode"> <strong data-bind="text: name"></strong> — <span data-bind="text: text"></span></label>
+        <!-- /ko -->
+        <p class="help-block" data-bind="visible: mode() === 'privacy'">Privacy Mode only blocks destinations you list; it cannot guarantee privacy. Start in Monitor Mode to learn what to list.</p>
+        <p class="help-block" data-bind="visible: mode() === 'strict' && chosen().some(function(c){ return /bambu/.test(c.ecosystem) })">Bambu Lab: switch the printer to LAN Only Mode (and Developer Mode if your firmware and workflow need it) before Strict Mode, or cloud features will simply stop working. See docs/printers/bambu-lab.md.</p>
+    </div>
+    <!-- 8 -->
+    <div data-bind="visible: step() === 8">
+        <p>Approved DNS servers (Strict Mode allows DNS only to these):</p>
+        <textarea rows="1" class="octoshield-mono" data-bind="value: dnsText"></textarea>
+        <label class="checkbox"><input type="checkbox" data-bind="checked: restrictLan"> Don't trust the whole LAN: only allow the local destinations below</label>
+        <textarea rows="3" class="octoshield-mono" placeholder="192.168.1.10 tcp 8883" data-bind="value: allowLocalText"></textarea>
+        <p class="help-block">This host (OctoPrint), DHCP and replies to connections you start are always allowed.</p>
+    </div>
+    <!-- 9 + 10 -->
+    <div data-bind="visible: step() === 9 || step() === 10">
+        <button class="btn" data-bind="click: doPreview, enable: !busy(), visible: step() === 9"><i class="fas fa-search"></i> Save printers and preview the policy</button>
+        <!-- ko with: preview -->
+        <ul data-bind="foreach: warnings"><li class="text-warning" data-bind="text: $data"></li></ul>
+        <pre class="octoshield-preview" data-bind="text: preview.text"></pre>
+        <!-- /ko -->
+        <div data-bind="visible: step() === 10">
+            <label class="checkbox"><input type="checkbox" data-bind="checked: approved"> I am authorised to manage this network and approve applying this policy</label>
+            <p class="help-block">It will roll back by itself unless you confirm it within 90 seconds.</p>
+        </div>
+    </div>
+    <!-- 11 -->
+    <div data-bind="visible: step() === 11">
+        <button class="btn btn-danger" data-bind="click: doApply, enable: approved() && preview() && !busy() && !applied()"><i class="fas fa-shield-alt"></i> Apply and verify</button>
+        <button class="btn btn-success" data-bind="click: doConfirm, visible: applied() && !confirmed()">It works, keep it</button>
+        <p data-bind="visible: !approved()">You did not approve applying a policy, so OctoShield stays in monitoring only. You can apply later from the OctoShield tab.</p>
+        <ul data-bind="foreach: statusList"><li><strong data-bind="text: name || printer_id"></strong>: <span class="label" data-bind="css: $root.OS.STATE_CLASS[state], text: label"></span> <span class="muted" data-bind="text: reasons.join('; ')"></span></li></ul>
+    </div>
+    <!-- 12 -->
+    <div data-bind="visible: step() === 12">
+        <p><strong>If something goes wrong</strong></p>
+        <ul>
+            <li>Roll back from the OctoShield tab → Firewall policies → <em>Roll back last change</em>.</li>
+            <li>nftables, from a shell: <code>sudo octoshield-helper rollback</code>, or remove everything with <code>sudo nft delete table inet octoshield</code>. Nothing else on your firewall is touched.</li>
+            <li>UniFi: delete or disable the policies whose name starts with <em>OctoShield</em> in the console (Settings → Policy Engine → Zones).</li>
+            <li>Uninstalling OctoShield does <em>not</em> remove its rules. That is deliberate. Remove them first if you want them gone.</li>
+        </ul>
+        <p>Full guide: docs/recovery.md.</p>
+    </div>
+    <!-- 13 -->
+    <div data-bind="visible: step() === 13">
+        <p><strong>Setup complete.</strong> Open the OctoShield tab to watch traffic, verify protection, open maintenance windows and export reports.</p>
+    </div>
+
+    <div class="octoshield-wizard-nav">
+        <button class="btn" data-bind="click: back, enable: step() > 1">‹ Back</button>
+        <button class="btn btn-primary" data-bind="click: next, enable: step() < steps.length && !busy()">Next ›</button>
+        <span class="text-error" data-bind="text: error"></span>
+    </div>
+</div>

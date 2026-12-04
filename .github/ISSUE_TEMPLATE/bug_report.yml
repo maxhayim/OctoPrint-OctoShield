@@ -1,0 +1,35 @@
+name: Bug report
+description: Something in OctoShield does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste API keys, passwords, public IP addresses or MAC addresses you consider private.**
+        The redacted report from OctoShield → Diagnostics → "Download diagnostics" is safe to attach.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: OctoShield, OctoPrint, Python, OS (all shown in Diagnostics)
+    validations: {required: true}
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Firewall provider
+      options: [nftables, UniFi, Manual, Simulated, None]
+    validations: {required: true}
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+  - type: textarea
+    id: diag
+    attributes:
+      label: Diagnostics report (redacted)
+      render: json

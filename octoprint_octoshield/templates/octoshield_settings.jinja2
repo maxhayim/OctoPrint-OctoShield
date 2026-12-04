@@ -1,0 +1,255 @@
+<div class="octoshield-settings">
+<h3>OctoShield <small>Monitor. Protect. Control. · v{{ plugin_octoshield_version }}</small></h3>
+
+<ul class="nav nav-pills octoshield-sections" data-bind="foreach: sections">
+    <li data-bind="css: {active: $parent.section() === id}"><a href="#" data-bind="click: $parent.show, text: name"></a></li>
+</ul>
+
+<form class="form-horizontal" onsubmit="return false;">
+
+<!-- ================================================================ General -->
+<div data-bind="visible: section() === 'general'">
+    <p>OctoShield only manages networks and devices you are authorised to control. It changes nothing on a firewall until you preview and approve a policy.</p>
+    <div class="control-group"><label class="control-label">Network topology</label>
+        <div class="controls"><select data-bind="value: s.network.topology">
+            <option value="unknown">Not sure yet</option>
+            <option value="gateway">This OctoPrint host routes the printer's traffic (second interface)</option>
+            <option value="router">A router/firewall I control (UniFi, OpenWrt…)</option>
+            <option value="isolated">Printer on an isolated network or VLAN</option>
+            <option value="manual">Other / manual</option></select></div></div>
+    <div class="control-group"><label class="control-label">Local networks</label>
+        <div class="controls"><textarea rows="3" class="octoshield-mono" data-bind="value: lanNetworks" placeholder="192.168.1.0/24"></textarea>
+            <span class="help-block">Everything else counts as external (internet). Do not list 0.0.0.0/0.</span>
+            <button class="btn btn-mini" data-bind="click: loadSuggestions">Suggest from this host</button>
+            <!-- ko with: suggestions -->
+            <span class="octoshield-small">Networks: <code data-bind="text: lan_networks.join(', ') || 'none'"></code> · This host: <code data-bind="text: protected_addresses.join(', ')"></code>
+                <a href="#" data-bind="click: $root.useSuggestions">use these</a></span>
+            <!-- /ko --></div></div>
+    <div class="control-group"><label class="control-label">Protected addresses</label>
+        <div class="controls"><textarea rows="2" class="octoshield-mono" data-bind="value: protectedAddresses"></textarea>
+            <span class="help-block">This host, your gateway and administrator computers. They can never be managed as a printer, so a mistake cannot lock you out.</span></div></div>
+</div>
+
+<!-- ================================================================ Printers -->
+<div data-bind="visible: section() === 'printers'">
+    <p>Printers are added, edited and discovered in the <a href="#" data-bind="click: openTab">OctoShield tab → Devices</a>, where each change is validated and audited.</p>
+    <p class="muted">USB/serial printers have no network traffic of their own; OctoPrint's own traffic is the host's.</p>
+</div>
+
+<!-- ================================================================ Discovery -->
+<div data-bind="visible: section() === 'discovery'">
+    <div class="control-group"><label class="control-label">Sources</label><div class="controls">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.discovery.neighbors"> This host's ARP/neighbour table</label>
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.discovery.mdns"> One mDNS query (OctoPrint, Moonraker, HTTP, printer services)</label>
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.discovery.ssdp"> One SSDP query, plus listening for Bambu Lab LAN announcements</label>
+        <label class="checkbox" data-bind="visible: caps().device_discovery"><input type="checkbox" data-bind="checked: s.discovery.provider_inventory"> Firewall provider's client list</label></div></div>
+    <div class="control-group"><label class="control-label">DHCP lease files</label><div class="controls">
+        <textarea rows="2" class="octoshield-mono" placeholder="/var/lib/misc/dnsmasq.leases" data-bind="value: leaseFiles"></textarea></div></div>
+    <div class="control-group"><label class="control-label">Listen time</label><div class="controls">
+        <input type="number" min="1" max="10" class="input-mini" data-bind="value: s.discovery.timeout"> seconds</div></div>
+    <h5>Gateway syslog receiver</h5>
+    <p class="help-block">Receives firewall log lines from a gateway (for example UniFi's firewall syslog). Off by default; accepts only the sources listed.</p>
+    <div class="control-group"><label class="control-label">Enable</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.monitoring.syslog.enabled"> Listen for syslog</label></div></div>
+    <div class="control-group"><label class="control-label">Address and port</label><div class="controls">
+        <input type="text" class="input-medium" data-bind="value: s.monitoring.syslog.bind"> : <input type="number" min="1024" max="65535" class="input-small" data-bind="value: s.monitoring.syslog.port"></div></div>
+    <div class="control-group"><label class="control-label">Allowed sources</label><div class="controls"><textarea rows="2" class="octoshield-mono" data-bind="value: syslogSources"></textarea></div></div>
+</div>
+
+<!-- ================================================================ Providers -->
+<div data-bind="visible: section() === 'providers'">
+    <div class="control-group"><label class="control-label">Firewall provider</label><div class="controls">
+        <select data-bind="value: s.provider.type">
+            <option value="none">None (no enforcement, no monitoring)</option>
+            <option value="nftables">Linux nftables — this host is the printer's gateway</option>
+            <option value="unifi">UniFi — Integration API (zone-based firewall)</option>
+            <option value="manual">Manual — generated instructions</option>
+            <option value="simulated">Simulation — tests and demos only</option>
+        </select>
+        <span class="help-block" data-bind="text: providerInfo() ? providerInfo().description : ''"></span></div></div>
+
+    <div data-bind="visible: providerType() === 'nftables'">
+        <div class="control-group"><label class="control-label">Helper path</label><div class="controls"><input type="text" class="input-xlarge octoshield-mono" data-bind="value: s.provider.nftables.helper_path">
+            <span class="help-block">The root-owned helper you installed (Diagnostics shows the commands). OctoPrint itself stays unprivileged.</span></div></div>
+        <div class="control-group"><label class="control-label">Use sudo</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.provider.nftables.use_sudo"> Run the helper through <code>sudo -n</code></label></div></div>
+        <div class="control-group"><label class="control-label">Log rate</label><div class="controls"><input type="number" min="1" max="1000" class="input-mini" data-bind="value: s.provider.nftables.log_rate"> log lines per minute per rule</div></div>
+    </div>
+    <div data-bind="visible: providerType() === 'unifi'">
+        <div class="control-group"><label class="control-label">Console URL</label><div class="controls"><input type="url" class="input-xlarge" placeholder="https://192.168.1.1" data-bind="value: s.provider.unifi.url"></div></div>
+        <div class="control-group"><label class="control-label">API key</label><div class="controls"><input type="password" autocomplete="new-password" class="input-xlarge" data-bind="value: s.provider.unifi.api_key">
+            <span class="help-block">Create it locally on the console (Settings → Control Plane → Integrations). No Ubiquiti cloud account is needed. The key is never sent to your browser.</span></div></div>
+        <div class="control-group"><label class="control-label">Site</label><div class="controls"><input type="text" class="input-medium" placeholder="default" data-bind="value: s.provider.unifi.site_id"></div></div>
+        <div class="control-group"><label class="control-label">Zones</label><div class="controls">
+            internal <input type="text" class="input-small" data-bind="value: s.provider.unifi.internal_zone"> external <input type="text" class="input-small" data-bind="value: s.provider.unifi.external_zone"></div></div>
+        <div class="control-group"><label class="control-label">TLS</label><div class="controls">
+            <label class="checkbox"><input type="checkbox" data-bind="checked: s.provider.unifi.verify_tls"> Verify the certificate</label>
+            <div class="alert alert-error" data-bind="visible: !s.provider.unifi.verify_tls()"><strong>Certificate verification is off.</strong> Anyone on the path to the console could read the API key. Use the CA certificate field below instead.</div>
+            <input type="text" class="input-xlarge octoshield-mono" placeholder="/home/pi/unifi-console.pem" data-bind="value: s.provider.unifi.ca_cert_path">
+            <span class="help-block">Consoles use a self-signed certificate. Save the console's certificate to a file and enter its path to trust exactly that certificate, instead of turning verification off.</span></div></div>
+        <div class="control-group"><label class="control-label">Logging</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.provider.unifi.logging"> Enable syslog logging on OctoShield policies</label></div></div>
+    </div>
+    <div data-bind="visible: providerType() === 'manual'">
+        <div class="control-group"><label class="control-label">Your firewall</label><div class="controls"><select data-bind="value: s.provider.manual.platform">
+            <option value="nftables">Linux nftables</option><option value="iptables">Linux iptables</option><option value="openwrt">OpenWrt</option><option value="generic">Other (plain language)</option></select></div></div>
+    </div>
+    <div data-bind="visible: providerType() === 'simulated'">
+        <div class="alert">Simulation enforces nothing. All traffic it shows is invented from documentation address ranges.</div>
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.provider.simulated.generate_traffic"> Generate demonstration traffic</label>
+    </div>
+    <div class="controls" data-bind="visible: providerType() !== 'none'">
+        <button class="btn" data-bind="click: testProvider, enable: !testing()"><i class="fas fa-plug"></i> Save and test connection</button>
+        <!-- ko with: testResult -->
+        <pre class="octoshield-preview" data-bind="text: text, css: ok ? 'text-success' : 'text-error'"></pre>
+        <!-- /ko -->
+    </div>
+    <h5>All providers</h5>
+    <ul data-bind="foreach: providers"><li><strong data-bind="text: name"></strong> <span class="label" data-bind="text: implemented ? (simulated ? 'simulation' : 'available') : 'planned — not implemented'"></span></li></ul>
+</div>
+
+<!-- ================================================================ Modes -->
+<div data-bind="visible: section() === 'modes'">
+    <dl>
+        <dt>Monitor Mode</dt><dd>Logs what the provider can observe. Blocks nothing. New printers always start here.</dd>
+        <dt>Privacy Mode</dt><dd>Blocks destinations you list (domains or networks). It cannot guarantee privacy: anything not on the list is still allowed, and cloud services change addresses.</dd>
+        <dt>Strict Mode</dt><dd>Blocks all external traffic in IPv4 and IPv6 (by MAC when known), allows approved local services, DNS only to approved resolvers. VPNs and DNS-over-HTTPS are blocked because they are external traffic. A second gateway or a SIM/cellular modem in the printer would bypass any network firewall.</dd>
+        <dt>Isolated Network Mode</dt><dd>Put the printer on a network with no internet route at all. A VLAN without a route is logical isolation (a misconfigured router can undo it); a physically separate network with no uplink is an air gap. See <a href="https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/configuration.md#isolated-network-mode" target="_blank" rel="noopener">the isolation guide</a>.</dd>
+        <dt>Maintenance Mode</dt><dd>Temporary, time-limited internet access for updates. See the Maintenance section.</dd>
+    </dl>
+    <p data-bind="visible: caps().modes">The selected provider supports: <strong data-bind="text: (caps().modes || []).join(', ')"></strong>.</p>
+    <div class="control-group"><label class="control-label">While printing</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.protection.defer_while_printing"> Wait until the print finishes before applying policy changes</label></div></div>
+    <div class="control-group"><label class="control-label">Verification</label><div class="controls">
+        every <input type="number" min="60" max="86400" class="input-small" data-bind="value: s.protection.verify_interval"> s; stale after <input type="number" min="1" max="1440" class="input-mini" data-bind="value: s.protection.stale_minutes"> min</div></div>
+</div>
+
+<!-- ================================================================ Policies -->
+<div data-bind="visible: section() === 'policies'">
+    <p>Policies are previewed, approved, applied, verified and rolled back in the <a href="#" data-bind="click: openTab">OctoShield tab → Firewall policies</a>.</p>
+    <p class="help-block">Each OctoShield rule carries an ownership marker. OctoShield never flushes your firewall or edits rules it did not create, and uninstalling it leaves its rules in place until you remove them deliberately.</p>
+</div>
+
+<!-- ================================================================ Allowlist -->
+<div data-bind="visible: section() === 'allowlist'">
+    <div class="control-group"><label class="control-label">External exceptions (all printers)</label><div class="controls">
+        <textarea rows="4" class="octoshield-mono" placeholder="203.0.113.5 tcp 443" data-bind="value: globalAllow"></textarea>
+        <span class="help-block">Address or network, optional protocol and ports. Applied in Strict Mode before the block rule. Per-printer local allowlists are on each printer.</span></div></div>
+</div>
+
+<!-- ================================================================ Blocklist -->
+<div data-bind="visible: section() === 'blocklist'">
+    <div class="control-group"><label class="control-label">Block domains (Privacy Mode)</label><div class="controls">
+        <textarea rows="5" class="octoshield-mono" data-bind="value: blockDomains"></textarea>
+        <span class="help-block">OctoShield ships no vendor lists. Build yours from what Monitor Mode shows. nftables resolves domains to addresses when you apply; UniFi blocks them natively.</span></div></div>
+    <div class="control-group"><label class="control-label">Block networks</label><div class="controls"><textarea rows="3" class="octoshield-mono" data-bind="value: globalBlock"></textarea></div></div>
+</div>
+
+<!-- ================================================================ DNS -->
+<div data-bind="visible: section() === 'dns'">
+    <p class="help-block">Names for destination addresses, read from a local dnsmasq or Pi-hole query log. Only answers to the printers' own queries are kept.</p>
+    <div class="control-group"><label class="control-label">Enable</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.dns.enabled"> Read a DNS query log</label></div></div>
+    <div class="control-group"><label class="control-label">Log file</label><div class="controls"><input type="text" class="input-xlarge octoshield-mono" placeholder="/var/log/pihole/pihole.log" data-bind="value: s.dns.log_path"></div></div>
+</div>
+
+<!-- ================================================================ GeoIP -->
+<div data-bind="visible: section() === 'geoip'">
+    <p class="help-block">Optional and offline: OctoShield reads local MaxMind-format (.mmdb) files you download yourself, for example DB-IP "IP to Country Lite" and "IP to ASN Lite" (CC BY 4.0). Addresses are never sent to a lookup service. IP geolocation estimates where an address is routed or registered; it does not show where data is stored or processed. Needs <code>pip install "OctoPrint-OctoShield[geoip]"</code>.</p>
+    <div class="control-group"><label class="control-label">Enable</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.geoip.enabled"> Look up country and network operator</label></div></div>
+    <div class="control-group"><label class="control-label">Country database</label><div class="controls"><input type="text" class="input-xlarge octoshield-mono" data-bind="value: s.geoip.country_db"></div></div>
+    <div class="control-group"><label class="control-label">ASN database</label><div class="controls"><input type="text" class="input-xlarge octoshield-mono" data-bind="value: s.geoip.asn_db"></div></div>
+</div>
+
+<!-- ================================================================ Maintenance -->
+<div data-bind="visible: section() === 'maintenance'">
+    <div class="control-group"><label class="control-label">Default length</label><div class="controls"><input type="number" min="1" class="input-mini" data-bind="value: s.maintenance.default_minutes"> minutes</div></div>
+    <div class="control-group"><label class="control-label">Maximum length</label><div class="controls"><input type="number" min="1" max="10080" class="input-mini" data-bind="value: s.maintenance.max_minutes"> minutes</div></div>
+    <p class="help-block" data-bind="visible: caps().maintenance_expiry === 'kernel'">With nftables, the expiry is a kernel timeout: access closes on time even if OctoPrint is stopped.</p>
+    <p class="help-block" data-bind="visible: caps().maintenance_expiry === 'octoprint'">With this provider, OctoShield closes access when the time is up. If OctoPrint is down at that moment, it is closed as soon as OctoPrint starts again.</p>
+</div>
+
+<!-- ================================================================ Alerts -->
+<div data-bind="visible: section() === 'alerts'">
+    <div class="control-group"><label class="control-label">Alerts</label><div class="controls">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.alerts.enabled"> Show alerts in OctoPrint</label>
+        <!-- ko foreach: alertKinds -->
+        <label class="checkbox octoshield-indent"><input type="checkbox" data-bind="checked: $parent.s.alerts.kinds[$data]"> <span data-bind="text: $parent.alertLabels[$data]"></span></label>
+        <!-- /ko --></div></div>
+    <div class="control-group"><label class="control-label">Limits</label><div class="controls">
+        at most <input type="number" min="1" class="input-mini" data-bind="value: s.alerts.max_per_hour"> per hour, repeat after <input type="number" min="1" class="input-mini" data-bind="value: s.alerts.dedupe_minutes"> minutes</div></div>
+    <h5>Outbound channels <small>all off by default; destinations must be local or listed under Security</small></h5>
+    <div class="control-group"><label class="control-label">Webhook</label><div class="controls">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.alerts.webhook.enabled"> Enabled</label>
+        <input type="url" class="input-xlarge" placeholder="http://homeassistant.local:8123/api/webhook/…" data-bind="value: s.alerts.webhook.url">
+        <input type="password" autocomplete="new-password" class="input-medium" placeholder="HMAC secret (optional)" data-bind="value: s.alerts.webhook.secret"></div></div>
+    <div class="control-group"><label class="control-label">MQTT / Home Assistant</label><div class="controls">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.alerts.mqtt.enabled"> Enabled</label>
+        <input type="text" class="input-medium" placeholder="broker host" data-bind="value: s.alerts.mqtt.host"> : <input type="number" class="input-mini" data-bind="value: s.alerts.mqtt.port">
+        <input type="text" class="input-small" placeholder="user" data-bind="value: s.alerts.mqtt.username">
+        <input type="password" autocomplete="new-password" class="input-small" placeholder="password" data-bind="value: s.alerts.mqtt.password">
+        <input type="text" class="input-small" placeholder="topic" data-bind="value: s.alerts.mqtt.topic">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.alerts.mqtt.tls"> TLS</label>
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.alerts.mqtt.home_assistant_discovery"> Publish a Home Assistant discovery sensor</label></div></div>
+    <div class="control-group"><label class="control-label">Email (SMTP)</label><div class="controls">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.alerts.smtp.enabled"> Enabled</label>
+        <input type="text" class="input-medium" placeholder="smtp host" data-bind="value: s.alerts.smtp.host"> : <input type="number" class="input-mini" data-bind="value: s.alerts.smtp.port">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.alerts.smtp.starttls"> STARTTLS</label>
+        <input type="text" class="input-medium" placeholder="user" data-bind="value: s.alerts.smtp.username">
+        <input type="password" autocomplete="new-password" class="input-medium" placeholder="password" data-bind="value: s.alerts.smtp.password">
+        <input type="email" class="input-medium" placeholder="from" data-bind="value: s.alerts.smtp.sender">
+        <input type="email" class="input-medium" placeholder="to" data-bind="value: s.alerts.smtp.recipient">
+        <span class="help-block">A mail server outside your network must be listed under Security → Approved destinations.</span></div></div>
+    <button class="btn" data-bind="click: sendTestAlert">Save and send a test alert</button>
+</div>
+
+<!-- ================================================================ Logging -->
+<div data-bind="visible: section() === 'logging'">
+    <div class="control-group"><label class="control-label">Plugin log level</label><div class="controls"><select data-bind="value: s.logging.level"><option>DEBUG</option><option>INFO</option><option>WARNING</option><option>ERROR</option></select>
+        <span class="help-block">Credentials are removed from log messages at every level. Takes effect after a restart.</span></div></div>
+    <div class="control-group"><label class="control-label">Monitoring</label><div class="controls">
+        <label class="checkbox"><input type="checkbox" data-bind="checked: s.monitoring.enabled"> Collect network activity</label>
+        every <input type="number" min="10" max="3600" class="input-mini" data-bind="value: s.monitoring.interval"> seconds</div></div>
+</div>
+
+<!-- ================================================================ Retention -->
+<div data-bind="visible: section() === 'retention'">
+    <div class="control-group"><label class="control-label">Keep activity for</label><div class="controls"><input type="number" min="1" max="3650" class="input-mini" data-bind="value: s.retention.days"> days</div></div>
+    <div class="control-group"><label class="control-label">Database size limit</label><div class="controls"><input type="number" min="10" max="10000" class="input-mini" data-bind="value: s.retention.max_db_mb"> MB
+        <span class="help-block">Oldest activity is removed first. The audit log and policy history are kept for a year.</span></div></div>
+</div>
+
+<!-- ================================================================ Security -->
+<div data-bind="visible: section() === 'security'">
+    <div class="control-group"><label class="control-label">Approved destinations</label><div class="controls">
+        <textarea rows="3" class="octoshield-mono" data-bind="value: approvedDestinations"></textarea>
+        <span class="help-block">Host names OctoShield may contact although they are not on a local network (for example an outside mail server). Loopback, link-local and cloud-metadata addresses are always refused.</span></div></div>
+    <div class="control-group"><label class="control-label">API rate limit</label><div class="controls">
+        <input type="number" min="1" max="100" class="input-mini" data-bind="value: s.security.api_per_second"> requests/s, burst <input type="number" min="1" max="500" class="input-mini" data-bind="value: s.security.api_burst"></div></div>
+    <h5>Database</h5>
+    <p class="help-block">Restore a backup made from Diagnostics. The restore finishes when OctoPrint restarts.</p>
+    <input type="file" id="octoshield_restore_file" accept=".db">
+    <button class="btn" data-bind="click: restoreDatabase">Restore backup</button>
+</div>
+
+<!-- ================================================================ Diagnostics -->
+<div data-bind="visible: section() === 'diagnostics'">
+    <p>Provider capabilities, dependencies, IPv6 coverage, policy consistency and the helper installation commands are in the <a href="#" data-bind="click: openTab">OctoShield tab → Diagnostics</a>.</p>
+</div>
+
+<!-- ================================================================ Advanced -->
+<div data-bind="visible: section() === 'advanced'">
+    <div class="control-group"><label class="control-label">Setup wizard</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.wizard.completed"> Completed (untick to show it again)</label></div></div>
+    <div class="control-group"><label class="control-label">nftables confirmation default</label><div class="controls"><input type="number" min="30" max="3600" class="input-mini" data-bind="value: s.provider.nftables.confirm_timeout"> seconds</div></div>
+    <div class="control-group"><label class="control-label">UniFi API base path</label><div class="controls"><input type="text" class="input-large octoshield-mono" data-bind="value: s.provider.unifi.base_path">
+        <span class="help-block">Default <code>/proxy/network/integration</code> for UniFi OS consoles.</span></div></div>
+</div>
+
+<!-- ================================================================ About -->
+<div data-bind="visible: section() === 'about'">
+    <p><img src="{{ url_for('plugin.octoshield.static', filename='img/octoshield.svg') }}" alt="OctoShield" width="64" height="64"></p>
+    <p><strong>OctoShield {{ plugin_octoshield_version }}</strong> — Monitor. Protect. Control.<br>
+        <em>Your printer. Your network. Your data.</em></p>
+    <p>By Max Hayim. Licensed under the GNU AGPL v3 or later. No cloud, no accounts, no telemetry.</p>
+    <p><a href="https://github.com/maxhayim/OctoPrint-OctoShield" target="_blank" rel="noopener">Source code and documentation</a> ·
+       <a href="https://github.com/maxhayim/OctoPrint-OctoShield/issues" target="_blank" rel="noopener">Report an issue</a></p>
+    <p class="muted">Not affiliated with or endorsed by OctoPrint, Ubiquiti or any printer manufacturer.</p>
+</div>
+
+</form>
+</div>

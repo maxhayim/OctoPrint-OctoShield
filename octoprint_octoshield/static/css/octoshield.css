@@ -1,0 +1,35 @@
+/* OctoShield — uses OctoPrint's Bootstrap 2 styles; only layout additions here. */
+.octoshield-header { margin-bottom: 8px; }
+.octoshield-logo { width: 24px; height: 24px; vertical-align: middle; margin-right: 4px; }
+.octoshield-sections { flex-wrap: wrap; margin-bottom: 10px; }
+.octoshield-sections > li > a { padding: 4px 8px; margin-bottom: 2px; }
+.octoshield-cards { margin-bottom: 8px; }
+.octoshield-card { border: 1px solid #ddd; border-radius: 4px; padding: 8px 10px; min-height: 58px; }
+.octoshield-big { font-size: 22px; line-height: 28px; font-weight: bold; color: #0b3d00; }
+.octoshield-big.text-error { color: #b94a48; }
+.octoshield-status td { vertical-align: top; }
+.octoshield-reasons { margin: 0 0 0 14px; font-size: 12px; }
+.octoshield-meta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 6px 0; font-size: 12px; }
+.octoshield-small { font-size: 12px; }
+.octoshield-nowrap { white-space: nowrap; }
+.octoshield-mono { font-family: monospace; font-size: 12px; }
+.octoshield-indent { margin-left: 18px; }
+.octoshield-alerts { list-style: none; margin: 0; font-size: 12px; }
+.octoshield-alerts li { padding: 2px 0; border-bottom: 1px solid #eee; }
+.octoshield-sev-error strong { color: #b94a48; }
+.octoshield-sev-warning strong { color: #c09853; }
+.octoshield-filters select, .octoshield-filters input { margin-bottom: 4px; }
+.octoshield-activity td { font-size: 12px; }
+.octoshield-chart { display: flex; align-items: flex-end; height: 80px; gap: 1px; border-bottom: 1px solid #ccc; margin: 6px 0; }
+.octoshield-bar { flex: 1; display: flex; flex-direction: column-reverse; height: 100%; min-width: 2px; }
+.octoshield-bar span { display: block; }
+.b-ext { background: #e09b2d; } .b-local { background: #13c100; } .b-blocked { background: #b94a48; }
+.octoshield-legend span { display: inline-block; width: 10px; height: 10px; margin: 0 2px 0 8px; vertical-align: middle; }
+.octoshield-countries .label { margin: 0 2px 2px 0; }
+.octoshield-editor { border: 1px solid #ddd; padding: 10px; border-radius: 4px; margin-bottom: 10px; }
+.octoshield-preview { max-height: 360px; overflow: auto; font-size: 11px; white-space: pre; }
+.octoshield-diag th { width: 160px; }
+.octoshield-danger { margin-top: 18px; border: 1px solid #e9b3b3; padding: 6px 10px; border-radius: 4px; }
+.octoshield-danger summary { cursor: pointer; color: #b94a48; }
+.octoshield-wizard .progress { height: 6px; margin-bottom: 10px; }
+.octoshield-wizard-nav { margin-top: 12px; }

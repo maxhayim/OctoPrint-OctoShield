@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+    validations: {required: true}
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like OctoShield to do?
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: OctoShield principles
+      options:
+        - label: This does not need cloud services, accounts, telemetry or interception of other devices' traffic.
+          required: true

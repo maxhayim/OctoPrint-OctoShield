@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="OctoShield">
+  <rect width="1280" height="640" fill="#0b3d00"/>
+  <g transform="translate(110 170) scale(1.5)">
+  <circle cx="100" cy="100" r="94" fill="#13c100"/>
+  <!-- shield -->
+  <path d="M100 30 L152 49 L152 96 C152 131 130 156 100 170 C70 156 48 131 48 96 L48 49 Z" fill="#ffffff"/>
+  <!-- padlock -->
+  <path d="M85 99 L85 86 Q85 71 100 71 Q115 71 115 86 L115 99" fill="none" stroke="#0b3d00" stroke-width="9" stroke-linecap="round"/>
+  <rect x="74" y="96" width="52" height="42" rx="8" fill="#0b3d00"/>
+  <circle cx="100" cy="112" r="6" fill="#ffffff"/>
+  <rect x="97" y="114" width="6" height="13" rx="2" fill="#ffffff"/>
+  <!-- network: left and right links, like OctoPTZ's pan arrows -->
+  <circle cx="26" cy="100" r="7" fill="#ffffff"/>
+  <circle cx="174" cy="100" r="7" fill="#ffffff"/>
+  <path d="M33 100 L44 100" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M156 100 L167 100" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <text x="480" y="290" font-family="Helvetica, Arial, sans-serif" font-size="104" font-weight="700" fill="#ffffff">OctoShield</text>
+  <text x="484" y="360" font-family="Helvetica, Arial, sans-serif" font-size="44" fill="#13c100">Monitor. Protect. Control.</text>
+  <text x="484" y="420" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#cfe9c9">Network security and privacy for OctoPrint</text>
+</svg>

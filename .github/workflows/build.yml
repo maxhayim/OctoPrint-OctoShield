@@ -1,0 +1,31 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build twine
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - name: Checksums
+        run: cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Wheel installs into a clean OctoPrint and the plugin loads
+        run: |
+          python -m venv /tmp/op && /tmp/op/bin/pip install -q OctoPrint dist/*.whl
+          /tmp/op/bin/python -c "import octoprint_octoshield as m; print(m.__plugin_name__, m.__plugin_version__)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

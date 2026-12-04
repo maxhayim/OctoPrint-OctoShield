@@ -1,0 +1,22 @@
+name: Firewall provider report
+description: Results or problems with a firewall provider (nftables, UniFi, or a planned one)
+labels: [provider]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never paste API keys or console credentials.**"
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Provider
+      options: [nftables, UniFi, OpenWrt (planned), MikroTik (planned), OPNsense (planned), pfSense (planned), Firewalla (planned), iptables (planned)]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes:
+      label: Device / firmware / Network application version
+  - type: textarea
+    id: result
+    attributes:
+      label: Test connection, preview, apply, verify and rollback results
+    validations: {required: true}

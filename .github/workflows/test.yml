@@ -1,0 +1,50 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[develop]"
+      - run: flake8 octoprint_octoshield tests
+      - run: python -m pytest -q tests/unit
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[develop]"
+      - name: Real OctoPrint + virtual printer + simulated provider
+        run: python -m pytest -q -m e2e tests/e2e
+
+  netns:
+    # Real nftables enforcement inside isolated network namespaces on the runner.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y nftables iproute2 conntrack
+      - run: python -m pip install pytest
+      - name: Enforcement tests (IPv4, IPv6, allowlists, maintenance expiry, rollback, reboot)
+        run: sudo -E "$(which python)" -m pytest -v -m netns tests/integration
