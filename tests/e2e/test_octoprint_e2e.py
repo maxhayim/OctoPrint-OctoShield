@@ -123,6 +123,10 @@ def test_plugin_loaded(admin):
     assert r.status_code == 200, r.text
     ov = r.json()
     assert "status" in ov and "provider" in str(ov)
+    # The version is defined only in pyproject.toml; OctoPrint reads it from the package metadata.
+    import tomllib
+    with open(os.path.join(os.path.dirname(__file__), "..", "..", "pyproject.toml"), "rb") as fh:
+        assert ov["version"] == tomllib.load(fh)["project"]["version"]
 
 
 def test_ui_assets_and_markers(server, admin):

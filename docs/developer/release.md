@@ -1,6 +1,6 @@
 # Release process
 
-1. Update `version` in `pyproject.toml` and `octoprint_octoshield/__init__.py`, `CHANGELOG.md` and
+1. Update `version` in `pyproject.toml` (the only place it is defined), `CHANGELOG.md` and
    `RELEASE_NOTES.md` (its first line is the release title).
 2. All CI workflows green (Test: unit, e2e, netns. Build. Security).
 3. Hardware status: until a release has been verified on real hardware, the README notice and the hardware

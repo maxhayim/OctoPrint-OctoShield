@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,9 @@ version = "0.1.0"
 description = "Monitor. Protect. Control. Network security, firewall management and privacy auditing for 3D printers, native to OctoPrint."
 readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "Max Hayim" }]
-license = "AGPL-3.0-or-later"
+dynamic = [
+    "license"
+]
 requires-python = ">=3.9,<4"
 keywords = ["octoprint", "firewall", "nftables", "unifi", "privacy", "network security", "3d printing"]
 classifiers = [
@@ -28,7 +30,7 @@ dependencies = [
 geoip = ["maxminddb>=2.0"]
 # MQTT / Home Assistant alert channel.
 mqtt = ["paho-mqtt>=1.6"]
-develop = ["pytest>=7", "OctoPrint>=1.10", "flake8>=6", "maxminddb>=2.0", "paho-mqtt>=1.6"]
+develop = ["go-task-bin", "pytest>=7", "OctoPrint>=2.0", "flake8>=6", "maxminddb>=2.0", "paho-mqtt>=1.6"]
 
 [project.entry-points."octoprint.plugin"]
 octoshield = "octoprint_octoshield"
@@ -43,9 +45,6 @@ include-package-data = true
 
 [tool.setuptools.packages.find]
 include = ["octoprint_octoshield", "octoprint_octoshield.*"]
-
-[tool.setuptools.package-data]
-octoprint_octoshield = ["static/**/*", "templates/**/*", "translations/**/*", "data/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

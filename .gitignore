@@ -11,3 +11,7 @@ venv/
 *.db
 *.db-wal
 *.db-shm
+*.swp
+.idea
+*.iml
+*.zip

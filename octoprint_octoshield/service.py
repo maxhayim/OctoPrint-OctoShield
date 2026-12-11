@@ -12,7 +12,6 @@ import threading
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-from . import __version__
 from .database import Database
 from .devices import discovery
 from .firewall.manager import FirewallManager, ManagerError
@@ -32,8 +31,10 @@ from .security import collect_secrets, redact, strip_secrets
 class OctoShieldService:
     def __init__(self, data_folder: str, get_settings: Callable[[], Dict[str, Any]], install_id: str,
                  is_printing: Callable[[], bool] = lambda: False, push: Optional[Callable] = None,
-                 logger=None, connector_info: Optional[Callable[[], Dict[str, Any]]] = None, resolver=None):
+                 logger=None, connector_info: Optional[Callable[[], Dict[str, Any]]] = None, resolver=None,
+                 version: str = "unknown"):
         self.data_folder = data_folder
+        self.version = version
         self.get_settings = get_settings
         self.install_id = install_id
         self.logger = logger
@@ -295,7 +296,7 @@ class OctoShieldService:
         unverified_devices = len([d for d in self.db.devices() if d.get("likely_printer") or
                                   d.get("confidence") == "inferred"])
         maint = st.get("maintenance") or {}
-        return {"version": __version__, "status": st, "summary": summary, "monitoring": self.last_collect_info,
+        return {"version": self.version, "status": st, "summary": summary, "monitoring": self.last_collect_info,
                 "monitoring_available": monitoring_ok,
                 "simulation": self.manager.provider_key() == "simulated",
                 "unverified_devices": unverified_devices,
@@ -312,7 +313,7 @@ class OctoShieldService:
                     break
                 obs += more
                 off += 1000
-        return {"generated": int(time.time()), "since": since, "version": __version__,
+        return {"generated": int(time.time()), "since": since, "version": self.version,
                 "provider": self.manager.provider_key(), "status": self.manager.statuses(),
                 "summary": self.db.summary(since), "by_country": self.db.by_country(since),
                 "timeseries": self.db.timeseries(since), "observations": obs,
@@ -378,7 +379,7 @@ class OctoShieldService:
         v6 = {p["printer_id"]: ((self.db.get_state("verification") or {}).get("results") or {}).get(
             p["printer_id"], {}).get("ipv6", "unknown") for p in st["printers"]}
         out = {
-            "version": __version__, "python": platform.python_version(), "platform": platform.platform(),
+            "version": self.version, "python": platform.python_version(), "platform": platform.platform(),
             "provider": self.manager.provider_key(), "providers": describe_all(),
             "provider_diagnostics": prov_diag, "config_problems": self.manager.config_problems(),
             "applied": {k: v for k, v in (self.manager.applied() or {}).items() if k in ("hash", "generation", "ts",

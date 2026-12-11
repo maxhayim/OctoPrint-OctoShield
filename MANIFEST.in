@@ -1,0 +1,5 @@
+include README.md
+recursive-include octoprint_octoshield/templates *
+recursive-include octoprint_octoshield/translations *
+recursive-include octoprint_octoshield/static *
+recursive-include octoprint_octoshield/data *

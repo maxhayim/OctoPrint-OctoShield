@@ -10,7 +10,6 @@ from flask_babel import gettext
 from octoprint.access import ADMIN_GROUP, USER_GROUP
 from octoprint.events import Events
 
-from . import __version__
 from .api.routes import ApiMixin
 from .security import (RateLimiter, ValidationError, deep_merge, mask_secrets, redact, restore_secrets,
                        validate_ip, validate_lan_network, validate_provider_url)
@@ -65,9 +64,10 @@ class OctoShieldPlugin(
             self._settings.save()
         self.service = OctoShieldService(self.get_plugin_data_folder(), self._all_settings, install_id,
                                          is_printing=self._is_printing, push=self._push,
-                                         logger=self._logger, connector_info=self._connector_info)
+                                         logger=self._logger, connector_info=self._connector_info,
+                                         version=self._plugin_version)
         self.service.start()
-        self._logger.info("OctoShield %s started (provider: %s)", __version__,
+        self._logger.info("OctoShield %s started (provider: %s)", self._plugin_version,
                           self._settings.get(["provider", "type"]))
 
     def on_shutdown(self):
@@ -200,7 +200,7 @@ class OctoShieldPlugin(
         return True
 
     def get_template_vars(self):
-        return {"version": __version__}
+        return {"version": self._plugin_version}
 
     def is_wizard_required(self):
         return not self._settings.get_boolean(["wizard", "completed"])
