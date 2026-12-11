@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OctoPrint-OctoShield"
-version = "0.1.0"
+version = "0.1.1"
 description = "Monitor. Protect. Control. Network security, firewall management and privacy auditing for 3D printers, native to OctoPrint."
 readme = { file = "README.md", content-type = "text/markdown" }
 authors = [{ name = "Max Hayim" }]

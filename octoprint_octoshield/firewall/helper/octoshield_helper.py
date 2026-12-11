@@ -47,7 +47,7 @@ import subprocess
 import sys
 import time
 
-HELPER_VERSION = "0.1.0"
+HELPER_VERSION = "0.1.1"
 TABLE = "octoshield"
 LOG_PREFIX = "OCTOSHIELD"
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9_]{0,23}$")
