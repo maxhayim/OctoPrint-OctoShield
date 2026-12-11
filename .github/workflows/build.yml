@@ -24,7 +24,7 @@ jobs:
       - name: Wheel installs into a clean OctoPrint and the plugin loads
         run: |
           python -m venv /tmp/op && /tmp/op/bin/pip install -q OctoPrint dist/*.whl
-          /tmp/op/bin/python -c "import octoprint_octoshield as m; print(m.__plugin_name__, m.__plugin_version__)"
+          /tmp/op/bin/python -c "import importlib.metadata as md, octoprint_octoshield as m; m.__plugin_load__(); print(m.__plugin_name__, md.version('OctoPrint-OctoShield'), type(m.__plugin_implementation__).__name__)"
       - uses: actions/upload-artifact@v4
         with:
           name: dist
