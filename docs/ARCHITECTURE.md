@@ -50,7 +50,7 @@ octoprint_octoshield/
 
 ## Status engine
 
-`verification.printer_status()` is pure and exhaustively tested. "Protected — Verified" needs a real,
+`verification.printer_status()` is pure and exhaustively tested. "Blocking — Verified" needs a real,
 reachable provider (contacted since OctoPrint started), Strict Mode, a matching policy, an observed
 enforcement path, IPv6 covered and a check younger than `protection.stale_minutes`. Simulation always
 reports Simulation Mode. Manual is at best Unverified.

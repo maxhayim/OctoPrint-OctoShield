@@ -27,7 +27,7 @@
             <!-- /ko --></div></div>
     <div class="control-group"><label class="control-label">Protected addresses</label>
         <div class="controls"><textarea rows="2" class="octoshield-mono" data-bind="value: protectedAddresses"></textarea>
-            <span class="help-block">This host, your gateway and administrator computers. They can never be managed as a printer, so a mistake cannot lock you out.</span></div></div>
+            <span class="help-block">This host, your gateway and administrator computers. They can never be managed as a printer, which lowers the risk of locking yourself out. Keep another way into your firewall anyway.</span></div></div>
 </div>
 
 <!-- ================================================================ Printers -->
@@ -48,7 +48,7 @@
     <div class="control-group"><label class="control-label">Listen time</label><div class="controls">
         <input type="number" min="1" max="10" class="input-mini" data-bind="value: s.discovery.timeout"> seconds</div></div>
     <h5>Gateway syslog receiver</h5>
-    <p class="help-block">Receives firewall log lines from a gateway (for example UniFi's firewall syslog). Off by default; accepts only the sources listed.</p>
+    <p class="help-block">Receives firewall log lines from a gateway (for example UniFi's firewall syslog). Off by default; accepts only the sources listed. <strong>Syslog over UDP is not authenticated:</strong> the source check is based on the sender address, which anyone on your network can fake, so treat these entries as informative only. They never count towards a Verified status. Bind to the address the gateway reaches rather than 0.0.0.0 where you can.</p>
     <div class="control-group"><label class="control-label">Enable</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.monitoring.syslog.enabled"> Listen for syslog</label></div></div>
     <div class="control-group"><label class="control-label">Address and port</label><div class="controls">
         <input type="text" class="input-medium" data-bind="value: s.monitoring.syslog.bind"> : <input type="number" min="1024" max="65535" class="input-small" data-bind="value: s.monitoring.syslog.port"></div></div>
@@ -74,7 +74,7 @@
         <div class="control-group"><label class="control-label">Log rate</label><div class="controls"><input type="number" min="1" max="1000" class="input-mini" data-bind="value: s.provider.nftables.log_rate"> log lines per minute per rule</div></div>
     </div>
     <div data-bind="visible: providerType() === 'unifi'">
-        <div class="control-group"><label class="control-label">Console URL</label><div class="controls"><input type="url" class="input-xlarge" placeholder="https://192.168.1.1" data-bind="value: s.provider.unifi.url"></div></div>
+        <div class="control-group"><label class="control-label">Console URL</label><div class="controls"><input type="url" class="input-xlarge" placeholder="https://192.168.1.1" data-bind="value: s.provider.unifi.url"><span class="help-block">Changing the URL clears the stored API key: enter the key again, so a stored key is never sent to a new address.</span></div></div>
         <div class="control-group"><label class="control-label">API key</label><div class="controls"><input type="password" autocomplete="new-password" class="input-xlarge" data-bind="value: s.provider.unifi.api_key">
             <span class="help-block">Create it locally on the console (Settings → Control Plane → Integrations). No Ubiquiti cloud account is needed. The key is never sent to your browser.</span></div></div>
         <div class="control-group"><label class="control-label">Site</label><div class="controls"><input type="text" class="input-medium" placeholder="default" data-bind="value: s.provider.unifi.site_id"></div></div>
@@ -150,7 +150,7 @@
 
 <!-- ================================================================ GeoIP -->
 <div data-bind="visible: section() === 'geoip'">
-    <p class="help-block">Optional and offline: OctoShield reads local MaxMind-format (.mmdb) files you download yourself, for example DB-IP "IP to Country Lite" and "IP to ASN Lite" (CC BY 4.0). Addresses are never sent to a lookup service. IP geolocation estimates where an address is routed or registered; it does not show where data is stored or processed. Needs <code>pip install "OctoPrint-OctoShield[geoip]"</code>.</p>
+    <p class="help-block">Optional and offline: OctoShield reads local MaxMind-format (.mmdb) files you download yourself, for example DB-IP "IP to Country Lite" and "IP to ASN Lite" (CC BY 4.0). Addresses are never sent to a lookup service. IP geolocation estimates where an address is routed or registered; it does not show where data is stored or processed. Needs the <code>maxminddb</code> package in OctoPrint's virtualenv (<code>pip install maxminddb</code>).</p>
     <div class="control-group"><label class="control-label">Enable</label><div class="controls"><label class="checkbox"><input type="checkbox" data-bind="checked: s.geoip.enabled"> Look up country and network operator</label></div></div>
     <div class="control-group"><label class="control-label">Country database</label><div class="controls"><input type="text" class="input-xlarge octoshield-mono" data-bind="value: s.geoip.country_db"></div></div>
     <div class="control-group"><label class="control-label">ASN database</label><div class="controls"><input type="text" class="input-xlarge octoshield-mono" data-bind="value: s.geoip.asn_db"></div></div>

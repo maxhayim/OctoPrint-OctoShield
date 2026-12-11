@@ -20,6 +20,7 @@ import subprocess
 import time
 from typing import Any, Dict, List, Optional
 
+from ...security import ValidationError, validate_helper_path
 from ..helper import octoshield_helper as helper
 from .base import Provider, ProviderError, ProviderUnavailable
 
@@ -74,8 +75,10 @@ class NftablesProvider(Provider):
 
     # ------------------------------------------------------------------ helper plumbing
     def _subprocess_runner(self, cmd: str, payload: Optional[Dict[str, Any]]) -> Dict[str, Any]:
-        if not os.path.isabs(self.helper_path) or any(c in self.helper_path for c in " \t\n;|&$`'\""):
-            raise ProviderError("Helper path must be an absolute path without spaces or shell characters")
+        try:
+            validate_helper_path(self.helper_path)
+        except ValidationError as exc:
+            raise ProviderError(str(exc)) from None
         if not os.path.exists(self.helper_path):
             raise ProviderUnavailable(f"Helper not installed at {self.helper_path} (see Diagnostics)")
         args = [self.helper_path, cmd]
@@ -154,11 +157,14 @@ class NftablesProvider(Provider):
         marker = state.get("marker") or ""
         expected = f"owner={desired.doc['owner']} gen={desired.doc['generation']} hash={desired.hash}"
         match = bool(state.get("present")) and expected in marker
+        # Only rules on the printer's internet path count as proof that its traffic crosses this firewall.
+        # Traffic from the printer to this host (host_* chain: OctoPrint, DHCP, DNS on the Pi) and LAN
+        # traffic prove nothing about where its internet traffic goes.
         by_pid = {}
         for name, val in (state.get("counters") or {}).items():
-            pid = name.split(":", 1)[0]
-            by_pid.setdefault(pid, 0)
-            by_pid[pid] += int(val.get("packets") or 0)
+            pid, _, kind = name.partition(":")
+            if kind.startswith("ext-") or kind == "maint":
+                by_pid[pid] = by_pid.get(pid, 0) + int(val.get("packets") or 0)
         lan6 = any(":" in n for n in desired.doc["lan_networks"])
         out = {}
         for p in desired.doc["printers"]:
@@ -170,8 +176,9 @@ class NftablesProvider(Provider):
                                "OctoShield, or an older version is loaded)")
             seen = by_pid.get(p["id"], 0) > 0
             if not seen:
-                details.append("No traffic from or to this printer has crossed this host's rules yet, so "
-                               "the enforcement path is unconfirmed. Is this host the printer's gateway?")
+                details.append("None of this printer's internet traffic has crossed this host's rules yet, so "
+                               "it is unconfirmed that this host is on its internet path (is it the printer's "
+                               "gateway?)")
             if p.get("mac"):
                 v6 = "covered"
             elif p.get("ipv6"):

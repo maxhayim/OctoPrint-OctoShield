@@ -80,7 +80,6 @@ def test_validators():
     assert s.validate_domain("*.example.com") == "*.example.com"
     with pytest.raises(s.ValidationError):
         s.validate_domain("exa mple.com")
-    assert s.slug_id("Bambu X1C!", {"bambu_x1c"}) == "bambu_x1c_2"
     assert s.clean_text("a\x00b\nc", 10) == "abc"
 
 
@@ -97,3 +96,14 @@ def test_lan_network_refuses_default_route():
     for bad in ("0.0.0.0/0", "::/0"):
         with pytest.raises(s.ValidationError):
             s.validate_lan_network(bad)
+
+
+def test_secret_is_not_restored_when_destination_changes():
+    from octoprint_octoshield import security as sec
+    old = {"provider": {"unifi": {"url": "https://192.168.1.1", "api_key": "real-key"}}}
+    same = {"provider": {"unifi": {"url": "https://192.168.1.1", "api_key": sec.MASK}}}
+    moved = {"provider": {"unifi": {"url": "https://192.168.1.66", "api_key": sec.MASK}}}
+    assert sec.restore_secrets(same, old)["provider"]["unifi"]["api_key"] == "real-key"
+    assert "api_key" not in sec.restore_secrets(moved, old)["provider"]["unifi"]
+    smtp_old = {"smtp": {"host": "mail.lan", "password": "pw"}}
+    assert "password" not in sec.restore_secrets({"smtp": {"host": "evil.lan", "password": sec.MASK}}, smtp_old)["smtp"]

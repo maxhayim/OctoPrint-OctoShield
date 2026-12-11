@@ -35,7 +35,7 @@ DEFAULTS = {
     "printers": [],
     "protection": {"defer_while_printing": True, "stale_minutes": 15, "verify_interval": 300},
     "lists": {"global_allow_external": [], "global_block_external": [], "block_domains": []},
-    "dns": {"enabled": False, "log_path": "", "format": "dnsmasq"},
+    "dns": {"enabled": False, "log_path": ""},
     "geoip": {"enabled": False, "country_db": "", "asn_db": ""},
     "maintenance": {"default_minutes": 30, "max_minutes": 240},
     "monitoring": {"enabled": True, "interval": 30,
@@ -86,7 +86,7 @@ def _endpoint(ep, what):
     return out
 
 
-def normalise_printer(raw, existing_ids=()):
+def normalise_printer(raw):
     """Validate one printer record from the UI/API; returns a clean copy."""
     if not isinstance(raw, dict):
         raise ValidationError("Printer must be an object")
@@ -126,3 +126,8 @@ def _as_list(value):
     if isinstance(value, list):
         return value
     raise ValidationError("Expected a list")
+
+
+# Printer fields that change the firewall policy (editing them needs the Edit policies permission).
+POLICY_FIELDS = ("mode", "restrict_lan", "allow_local", "allow_external", "block_external", "block_domains",
+                 "dns_servers")

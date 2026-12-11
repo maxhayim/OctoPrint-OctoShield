@@ -18,7 +18,7 @@ from octoprint.access.permissions import Permissions
 from ..firewall.manager import ManagerError
 from ..firewall.providers import ProviderError, describe_all
 from ..security import ValidationError, clean_text, redact, validate_id, validate_ip
-from ..settings import normalise_printer
+from ..settings import POLICY_FIELDS, normalise_printer
 
 route = octoprint.plugin.BlueprintPlugin.route
 
@@ -199,9 +199,7 @@ class ApiMixin:
             printers = list(self._settings.get(["printers"]) or [])
             old = next((x for x in printers if x.get("id") == p["id"]), None)
             policy_changed = (old is None and (p["mode"] != "monitor" or p["restrict_lan"])) or \
-                (old is not None and any(old.get(f) != p.get(f) for f in
-                                         ("mode", "restrict_lan", "allow_local", "allow_external",
-                                          "block_external", "block_domains", "dns_servers")))
+                (old is not None and any(old.get(f) != p.get(f) for f in POLICY_FIELDS))
             if policy_changed and not _perm("POLICIES").can():
                 flask.abort(403, description="Changing protection settings needs the Edit policies permission")
             for a in p["ipv4"] + p["ipv6"]:

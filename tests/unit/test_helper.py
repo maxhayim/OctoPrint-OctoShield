@@ -281,3 +281,27 @@ def test_restore_unit_ships_with_the_package():
     from octoprint_octoshield.firewall.providers.nftables import RESTORE_UNIT
     text = open(RESTORE_UNIT).read()
     assert "After=local-fs.target nftables.service" in text and "octoshield-helper boot" in text
+
+
+def test_root_owned_helper_ignores_environment_overrides(monkeypatch, tmp_path):
+    """The installed, root-owned copy must not let the caller's environment pick the nft binary or state dir."""
+    import os as _os
+    from octoprint_octoshield.firewall.helper import octoshield_helper as h
+
+    fake = tmp_path / "evil"
+    fake.write_text("#!/bin/sh\n")
+    fake.chmod(0o755)
+    monkeypatch.setenv("OCTOSHIELD_NFT", str(fake))
+    monkeypatch.setenv("OCTOSHIELD_STATE_DIR", str(tmp_path))
+    real_stat = _os.stat
+
+    class RootOwned:
+        st_uid = 0
+
+    monkeypatch.setattr(h.os, "stat", lambda p, *a, **k: RootOwned() if p == _os.path.abspath(h.__file__)
+                        else real_stat(p, *a, **k))
+    assert h.state_dir() == "/etc/octoshield"
+    try:
+        assert h.nft_binary() != str(fake)
+    except RuntimeError:
+        pass  # no nft on this machine: still never the override

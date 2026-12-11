@@ -5,8 +5,9 @@ uninstalled, so recovering never depends on OctoPrint being up. **Before using S
 can reach the firewall without going through a protected printer path**, for example SSH to the OctoPrint
 host from a protected address, or the UniFi console from your admin machine.
 
-OctoShield cannot lock *you* out by design: protected addresses (this host, the gateway, administrators)
-can never be printers, and rules only match traffic from or to the printers you configured.
+Protected addresses (this host, the gateway, administrators) can never be printers, and rules only match
+traffic from or to the printers you configured. That lowers the risk of locking yourself out, but a
+mistyped address or a printer sharing an address with something else can still cut off access.
 
 ## Undo the last change
 

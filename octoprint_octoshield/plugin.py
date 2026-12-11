@@ -12,7 +12,7 @@ from octoprint.events import Events
 
 from .api.routes import ApiMixin
 from .security import (RateLimiter, ValidationError, deep_merge, mask_secrets, redact, restore_secrets,
-                       validate_ip, validate_lan_network, validate_provider_url)
+                       validate_helper_path, validate_ip, validate_lan_network, validate_provider_url)
 from .service import OctoShieldService
 from .settings import DEFAULTS, SETTINGS_VERSION, normalise_printer
 
@@ -30,8 +30,6 @@ PERMS = [
     ("SECURITY", "Manage security settings", "Diagnostics, restore, alert channels and security settings",
      [ADMIN_GROUP]),
 ]
-POLICY_FIELDS = ("mode", "restrict_lan", "allow_local", "allow_external", "block_external", "block_domains",
-                 "dns_servers")
 
 
 class OctoShieldPlugin(
@@ -171,9 +169,8 @@ class OctoShieldPlugin(
                         or (current.get("security") or {}).get("approved_destinations") or [])
             validate_provider_url(unifi["url"], approved, resolve=False)
         nft = prov.get("nftables") or {}
-        hp = nft.get("helper_path")
-        if hp and (not hp.startswith("/") or any(c in hp for c in " \t\n;|&$`'\"")):
-            raise ValidationError("Helper path must be an absolute path without spaces or shell characters")
+        if nft.get("helper_path"):
+            validate_helper_path(nft["helper_path"])
 
     # ------------------------------------------------------------------ permissions
     def get_additional_permissions(self, *args, **kwargs):

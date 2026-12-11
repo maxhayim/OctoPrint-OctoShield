@@ -54,7 +54,7 @@ generated for you to apply.
 
 * Monitor, Privacy and Strict modes per printer, time-limited Maintenance Mode for firmware updates.
 * Preview, explicit approval, atomic apply, verification and rollback. Nothing changes during a print.
-* Status that never over-claims: "Protected — Verified" only when the firewall provably holds the policy.
+* Status reports only what was checked: "Blocking — Verified" means the firewall holds the approved Strict policy and the printer's internet traffic was seen crossing it.
 * No cloud, accounts or telemetry. Outbound alert channels are off by default.
 
 **Hardware status:** runs on a Raspberry Pi 4 with OctoPrint 2.0.2; not yet tested on real firewall hardware or with network-connected printers. Start in Monitor Mode.

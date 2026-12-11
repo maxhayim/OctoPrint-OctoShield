@@ -4,6 +4,10 @@
 Raspberry Pi acting as a printer gateway.
 
 ## When to use it
+
+> [!WARNING]
+> Advanced and not the recommended setup. A firewall belongs on a dedicated router; see
+> [installation](../installation.md#3-nftables-one-time-privileged-setup) for the risks.
 The OctoPrint host is on the printer's routed path: the printer plugs into a second Ethernet port or USB
 adapter of the Pi, or joins a Wi-Fi access point the Pi provides, and the Pi forwards (and usually NATs)
 its traffic. If the printer only shares a switch or Wi-Fi network with the Pi, its traffic never passes

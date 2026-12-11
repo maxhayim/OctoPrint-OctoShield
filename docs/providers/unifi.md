@@ -47,3 +47,7 @@ The Integration API has no per-client traffic counters. Enable *Settings → Oct
 Discovery → Gateway syslog receiver*, allow the gateway's address, and set the console's remote syslog
 (SIEM) server to the OctoPrint host on that port. Enable logging on OctoShield policies to see blocked
 attempts. Bytes are shown as "unknown".
+
+Syslog over UDP is unauthenticated. OctoShield only accepts datagrams from the listed source addresses,
+but a device on your network can fake a source address, so syslog entries are informative only and never
+count towards a Verified status.

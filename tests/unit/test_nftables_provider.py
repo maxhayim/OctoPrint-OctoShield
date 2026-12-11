@@ -87,3 +87,14 @@ def test_usb_printers_get_no_rules():
     s = make_settings()
     s["printers"][0]["connection"] = "usb"
     assert policy_mod.build(s, "o", 1).doc["printers"] == []
+
+
+def test_traffic_to_this_host_does_not_prove_the_internet_path():
+    """A printer that only talks to the Pi (OctoPrint, DHCP, DNS) may still reach the internet through another
+    router. Only internet-path counters may mark the path as observed."""
+    d = desired()
+    marker = f"octoshield owner=test-owner gen=1 hash={d.hash}"
+    counters = {"p1:host": {"packets": 900, "bytes": 1}, "p1:host-dns": {"packets": 50, "bytes": 1},
+                "p1:local": {"packets": 30, "bytes": 1}, "p1:local-in": {"packets": 30, "bytes": 1}}
+    v = NftablesProvider({}, runner=lambda c, p: {"present": True, "marker": marker, "counters": counters}).verify(d)
+    assert v["p1"]["path_observed"] is False

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Protection status: the single place that decides what OctoShield claims.
 
-``Protected — Verified`` needs ALL of:
+``Blocking — Verified`` needs ALL of:
   * a real (not simulated, not manual) provider that is reachable,
   * Strict Mode applied with the exact expected policy (verified state matches),
   * the enforcement path observed (the printer's traffic actually crosses the rules),
@@ -26,10 +26,10 @@ SIMULATION = "simulation"
 NOT_APPLICABLE = "not_applicable"
 
 LABELS = {
-    VERIFIED: "Protected — Verified",
-    UNVERIFIED: "Protected — Unverified",
+    VERIFIED: "Blocking — Verified",
+    UNVERIFIED: "Blocking — Unverified",
     MONITORING: "Monitoring Only",
-    PARTIAL: "Partially Protected",
+    PARTIAL: "Partially Blocking",
     MAINTENANCE: "Maintenance Mode",
     UNPROTECTED: "Unprotected",
     UNAVAILABLE: "Provider Unavailable",

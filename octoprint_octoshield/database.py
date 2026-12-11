@@ -264,19 +264,6 @@ class Database:
         self._many("INSERT OR REPLACE INTO counters(ts, printer_id, name, packets, bytes) VALUES(?,?,?,?,?)",
                    [(ts, printer_id, k, v.get("packets"), v.get("bytes")) for k, v in counters.items()])
 
-    def last_counters(self, printer_id: str, before: Optional[int] = None) -> Dict[str, Dict[str, int]]:
-        args = [printer_id]
-        cond = ""
-        if before:
-            cond = " AND ts < ?"
-            args.append(before)
-        row = self.conn().execute(f"SELECT MAX(ts) FROM counters WHERE printer_id=?{cond}", args).fetchone()  # nosec B608
-        if not row or row[0] is None:
-            return {}
-        rows = self._rows("SELECT name, packets, bytes FROM counters WHERE printer_id=? AND ts=?",
-                          (printer_id, row[0]))
-        return {r["name"]: {"packets": r["packets"], "bytes": r["bytes"]} for r in rows}
-
     # ------------------------------------------------------------------ devices
     def upsert_device(self, dev: Dict[str, Any], ts: Optional[int] = None) -> bool:
         ts = int(ts or time.time())

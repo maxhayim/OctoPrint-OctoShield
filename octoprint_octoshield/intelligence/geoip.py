@@ -42,7 +42,7 @@ class GeoIP:
         try:
             import maxminddb
         except ImportError:
-            self.error = "The maxminddb package is not installed (pip install \"OctoPrint-OctoShield[geoip]\")"
+            self.error = "The maxminddb package is not installed (in OctoPrint's virtualenv: pip install maxminddb)"
             return
         try:
             if self.country_path:

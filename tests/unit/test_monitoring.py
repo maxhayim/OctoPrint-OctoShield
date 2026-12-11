@@ -48,16 +48,6 @@ def test_log_rows_and_generic_gateway_lines():
     assert rows[0]["printer_id"] == "p1" and rows[0]["action"] in ("blocked", "attempted")
 
 
-def test_counter_deltas_and_split():
-    d = collector.counter_deltas({"p1:ext-drop": {"packets": 5, "bytes": 300}},
-                                 {"p1:ext-drop": {"packets": 2, "bytes": 100}})
-    assert d["p1:ext-drop"] == {"packets": 3, "bytes": 200}
-    reset = collector.counter_deltas({"p1:ext-drop": {"packets": 1, "bytes": 60}},
-                                     {"p1:ext-drop": {"packets": 9, "bytes": 900}})
-    assert reset["p1:ext-drop"] == {"packets": 1, "bytes": 60}
-    assert collector.split_counters({"p1:a": {}, "meta": {}}) == {"p1": {"a": {}}}
-
-
 def test_classifier():
     c = Classifier(["192.168.1.0/24", "fd00::/8"])
     assert c.scope("192.168.1.9") == "local"
@@ -83,3 +73,7 @@ def test_dns_reader_keeps_only_printer_queries(tmp_path):
                  "dnsmasq[1]: query[A] b.example.com from 10.0.0.99\ndnsmasq[1]: reply b.example.com is 198.51.100.2\n")
     r = DnsLogReader(str(p))
     assert r.poll({"10.77.0.2"}) == {"198.51.100.1": "a.example.com"}
+
+
+def test_split_counters():
+    assert collector.split_counters({"p1:a": {}, "meta": {}}) == {"p1": {"a": {}}}

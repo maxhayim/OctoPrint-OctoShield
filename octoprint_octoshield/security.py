@@ -7,7 +7,6 @@ Nothing in this module imports OctoPrint, so it is unit-testable on its own.
 import copy
 import ipaddress
 import re
-import secrets
 import socket
 import threading
 import time
@@ -35,18 +34,6 @@ def validate_id(value: Any) -> str:
     if not isinstance(value, str) or not ID_RE.fullmatch(value):
         raise ValidationError("Ids use 1-24 lowercase letters, digits and _")
     return value
-
-
-def slug_id(text: str, taken: Iterable[str] = ()) -> str:
-    base = re.sub(r"[^a-z0-9]+", "_", str(text or "").lower()).strip("_")[:18] or "printer"
-    if not base[0].isalnum():
-        base = "p" + base
-    taken = set(taken)
-    cand, n = base, 2
-    while cand in taken:
-        cand = f"{base}_{n}"[:24]
-        n += 1
-    return cand
 
 
 def normalise_mac(value: Any) -> Optional[str]:
@@ -105,6 +92,13 @@ def validate_iface(value: Any) -> Optional[str]:
     return value
 
 
+def validate_helper_path(value: Any) -> str:
+    """Absolute path of the root helper; no whitespace or shell metacharacters."""
+    if not isinstance(value, str) or not value.startswith("/") or any(c in value for c in " \t\n;|&$`'\"\\"):
+        raise ValidationError("Helper path must be an absolute path without spaces or shell characters")
+    return value
+
+
 def validate_port(value: Any) -> int:
     if isinstance(value, bool):
         raise ValidationError("Invalid port")
@@ -146,14 +140,23 @@ def strip_secrets(data: Any) -> Any:
     return data
 
 
+DESTINATION_KEYS = ("url", "host", "base_path")
+
+
 def restore_secrets(new: Any, old: Any) -> Any:
-    """Put stored secrets back where the client sent the mask placeholder."""
+    """Put stored secrets back where the client sent the mask placeholder.
+
+    A secret is only restored while its destination is unchanged. If the same settings block now points
+    somewhere else (url, host or base_path differs), the placeholder is dropped and the secret must be
+    entered again: otherwise anyone able to edit the URL could have the stored key sent to a host of
+    their choice without ever seeing it."""
     if isinstance(new, dict):
         old = old if isinstance(old, dict) else {}
+        moved = any(k in new and new[k] != old.get(k) for k in DESTINATION_KEYS if k in old)
         out = {}
         for k, v in new.items():
             if v == MASK:
-                if k in old:
+                if k in old and not moved:
                     out[k] = old[k]
             else:
                 out[k] = restore_secrets(v, old.get(k))
@@ -200,10 +203,6 @@ def redact(text: Any, extra: Iterable[str] = ()) -> str:
         if secret and len(str(secret)) >= 4:
             text = text.replace(str(secret), "***")
     return text
-
-
-def generate_token(nbytes: int = 18) -> str:
-    return secrets.token_urlsafe(nbytes)
 
 
 # ---------------------------------------------------------------- SSRF guard

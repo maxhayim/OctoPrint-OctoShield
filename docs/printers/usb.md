@@ -5,4 +5,4 @@ OctoPrint's (or the host's), so there is nothing printer-specific to firewall. O
 for completeness and shows **Not applicable (USB printer)**.
 
 To restrict what *the OctoPrint host* reaches, use the host's own firewall. OctoShield's rules deliberately
-never match the host, so you cannot lock yourself out of OctoPrint.
+never match the host, so they do not affect access to OctoPrint.

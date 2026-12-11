@@ -3,7 +3,7 @@
 
 OctoShield shows the administrator what to configure and records that they
 say it was done. It can never verify that, so a printer protected this way is
-at best "Protected — Unverified".
+at best "Blocking — Unverified".
 """
 
 import time

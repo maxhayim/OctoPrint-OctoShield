@@ -22,14 +22,22 @@ Optional libraries (in OctoPrint's virtualenv, OctoPi path shown):
 
 | Your network | Provider | What you need |
 |---|---|---|
-| The printer connects **through the OctoPrint host** (second Ethernet/USB adapter or Wi-Fi access point on the Pi) | **nftables** | Step 3 below |
-| You have a **UniFi** gateway with the zone-based firewall | **UniFi** | An API key (Settings → Control Plane → Integrations on the console). See [providers/unifi.md](providers/unifi.md) |
-| Another firewall (OpenWrt, pfSense, …) | **Manual** | Copy generated rules into it. See [providers/manual.md](providers/manual.md) |
+| You have a **UniFi** gateway with the zone-based firewall (recommended) | **UniFi** | An API key (Settings → Control Plane → Integrations on the console). See [providers/unifi.md](providers/unifi.md) |
+| Another firewall (OpenWrt, pfSense, …) (recommended) | **Manual** | Copy generated rules into it. See [providers/manual.md](providers/manual.md) |
+| The Pi **already is** the only gateway of an isolated printer network (advanced) | **nftables** | Step 3 below. Not recommended otherwise |
 | Just looking | **Simulated** or none | Nothing |
 
 Monitor Mode works with any of them.
 
 ## 3. nftables: one-time privileged setup
+
+> [!WARNING]
+> This is an advanced setup. It gives the OctoPrint user permission to run one root program, and it only
+> works if the Pi routes the printer's traffic. **Do not turn the Pi that runs your printer into a router
+> just to use OctoShield**: a router exposed to your network needs its own hardening (input firewall,
+> updates, no unneeded services), and a mistake affects both the printer and the network. Prefer a
+> dedicated router or firewall (UniFi or Manual above). Every OctoPrint plugin runs in the same process as
+> OctoShield, so any plugin could use the helper; install only plugins you trust.
 
 OctoPrint runs unprivileged and must stay that way. OctoShield uses a small root helper that you install
 yourself. The wizard and **Diagnostics** show these commands with your actual paths and user. OctoShield

@@ -10,6 +10,7 @@ import hashlib
 import hmac
 import json
 import smtplib
+import ssl
 import threading
 import time
 from email.message import EmailMessage
@@ -83,7 +84,7 @@ class Alerts:
         try:
             import paho.mqtt.publish as publish
         except ImportError:
-            raise RuntimeError("paho-mqtt is not installed (pip install \"OctoPrint-OctoShield[mqtt]\")") from None
+            raise RuntimeError("paho-mqtt is not installed (in OctoPrint's virtualenv: pip install paho-mqtt)") from None
         host = (ch.get("host") or "").strip()
         if not host:
             raise ValidationError("MQTT host is empty")
@@ -111,9 +112,19 @@ class Alerts:
         msg["To"] = ch["recipient"]
         msg.set_content(f"{payload['title']}\n\n{payload.get('detail') or ''}\n\nSeverity: {payload['severity']}\n"
                         f"Printer: {payload.get('printer_id') or '-'}\nTime: {time.ctime(payload['ts'])}\n")
-        with smtplib.SMTP(host, int(ch.get("port") or 587), timeout=15) as s:
-            if ch.get("starttls", True):
-                s.starttls()
+        port = int(ch.get("port") or 587)
+        context = ssl.create_default_context()  # verifies the server certificate and host name
+        if port == 465:
+            server = smtplib.SMTP_SSL(host, port, timeout=15, context=context)
+        else:
+            server = smtplib.SMTP(host, port, timeout=15)
+        with server as s:
+            encrypted = port == 465
+            if not encrypted and ch.get("starttls", True):
+                s.starttls(context=context)
+                encrypted = True
             if ch.get("username"):
+                if not encrypted:
+                    raise ValidationError("Refusing to send the SMTP password without TLS (enable STARTTLS or use port 465)")
                 s.login(ch["username"], ch.get("password") or "")
             s.send_message(msg)

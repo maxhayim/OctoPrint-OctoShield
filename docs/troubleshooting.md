@@ -6,7 +6,7 @@ Start with **OctoShield → Diagnostics**: it runs the provider test and lists c
 |---|---|---|
 | Status "Provider Unavailable" (nftables) | helper not installed, or the sudo rule is missing | Diagnostics shows the exact install commands. `sudo -n /usr/local/sbin/octoshield-helper version` must print JSON without asking for a password. |
 | "installed helper differs from the bundled one" | OctoShield was updated | Re-run the `install` command from Diagnostics. |
-| Status "Protected — Unverified", reason "traffic has not been seen crossing the firewall" | the printer does not route through this firewall, or has been idle | Check the printer's gateway. Print something or wait for its next cloud check-in. |
+| Status "Blocking — Unverified", reason "traffic has not been seen crossing the firewall" | the printer does not route through this firewall, or has been idle | Check the printer's gateway. Print something or wait for its next cloud check-in. |
 | "IPv6 traffic from this printer is not matched" | no MAC address entered | Add the printer's MAC address and apply again. |
 | UniFi "401/403" | wrong or revoked API key | Create a new key under *Settings → Control Plane → Integrations*. |
 | UniFi "certificate verify failed" | self-signed console certificate | Export the console's certificate and enter its path (preferred), rather than turning verification off. |

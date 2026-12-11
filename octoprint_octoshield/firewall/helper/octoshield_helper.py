@@ -43,7 +43,6 @@ import ipaddress
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -72,8 +71,21 @@ class PolicyError(ValueError):
     pass
 
 
+def _dev_overrides_allowed():
+    """Test/development overrides (OCTOSHIELD_STATE_DIR, OCTOSHIELD_NFT) are honoured only when this file
+    is NOT owned by root. The installed copy (/usr/local/sbin/octoshield-helper, root-owned) ignores
+    them, so nothing in the caller's environment can redirect root to another program or directory,
+    even with a sudoers entry that keeps the environment."""
+    try:
+        return os.stat(os.path.abspath(__file__)).st_uid != 0
+    except OSError:
+        return False
+
+
 def state_dir():
-    return os.environ.get("OCTOSHIELD_STATE_DIR", "/etc/octoshield")
+    if _dev_overrides_allowed() and os.environ.get("OCTOSHIELD_STATE_DIR"):
+        return os.environ["OCTOSHIELD_STATE_DIR"]
+    return "/etc/octoshield"
 
 
 # =========================================================================== validation
@@ -404,11 +416,22 @@ def _printer_chains(p, rate):
 
 
 # =========================================================================== nft runner
-def nft_binary():
-    for cand in (os.environ.get("OCTOSHIELD_NFT"), "/usr/sbin/nft", "/sbin/nft", shutil.which("nft")):
-        if cand and os.path.isfile(cand) and os.access(cand, os.X_OK):
+def _system_binary(name):
+    """A system tool from fixed root-owned locations only (never PATH)."""
+    for d in ("/usr/sbin", "/sbin", "/usr/bin", "/bin"):
+        cand = os.path.join(d, name)
+        if os.path.isfile(cand) and os.access(cand, os.X_OK):
             return cand
-    raise RuntimeError("nft not found (install the nftables package)")
+    return None
+
+
+def nft_binary():
+    override = os.environ.get("OCTOSHIELD_NFT") if _dev_overrides_allowed() else None
+    found = override if override and os.path.isfile(override) and os.access(override, os.X_OK) \
+        else _system_binary("nft")
+    if not found:
+        raise RuntimeError("nft not found (install the nftables package)")
+    return found
 
 
 def _run(args, stdin=None, timeout=30):
@@ -573,7 +596,7 @@ def cmd_conntrack(doc):
     except OSError:
         pass
     lines, source = [], None
-    conntrack = shutil.which("conntrack") or ("/usr/sbin/conntrack" if os.path.exists("/usr/sbin/conntrack") else None)
+    conntrack = _system_binary("conntrack")
     if conntrack:
         code, out, _err = _run([conntrack, "-L", "-o", "extended"], timeout=20)
         if code == 0:
@@ -591,7 +614,7 @@ def cmd_log(doc):
     if isinstance(since, bool) or not isinstance(since, (int, float)):
         raise PolicyError("since must be a unix timestamp")
     since = max(0, int(since))
-    journalctl = shutil.which("journalctl") or ("/usr/bin/journalctl" if os.path.exists("/usr/bin/journalctl") else None)
+    journalctl = _system_binary("journalctl")
     lines, source = [], None
     if journalctl:
         code, out, _err = _run([journalctl, "-k", "-o", "short-unix", "--no-pager", "--since", f"@{since}"],

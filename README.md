@@ -65,21 +65,32 @@ its printer is connected by USB, so every count is zero and traffic shows as "un
 
 ### Honest status
 
-The dashboard never claims more than it can show:
+The dashboard reports what it actually checked, with the reasons:
 
-`Protected — Verified` · `Protected — Unverified` · `Monitoring Only` · `Partially Protected` ·
+`Blocking — Verified` · `Blocking — Unverified` · `Monitoring Only` · `Partially Blocking` ·
 `Maintenance Mode` · `Unprotected` · `Provider Unavailable` · `Configuration Error` · `Simulation Mode`
 
-**Protected — Verified** requires all of: a real, reachable provider; Strict Mode; the firewall holding
+**Blocking — Verified** requires all of: a real, reachable provider; Strict Mode; the firewall holding
 exactly the approved policy; the printer's traffic observed crossing the rules; IPv6 covered; and a check
 made within the last 15 minutes. Anything less is shown with the reasons. The simulated provider always
-shows **Simulation Mode**, never "protected".
+shows **Simulation Mode**.
+
+**What "Verified" does not mean.** It means the firewall holds the approved rules and the printer's internet
+traffic was seen crossing them. It does not prove the printer has no other way out: a second network
+(Wi-Fi to another access point, a cellular module), a spoofed MAC or IP address, or data tunnelled through
+an allowed DNS resolver all bypass these rules. Treat it as one layer, not a guarantee.
 
 ## Firewall providers
 
+**Use the firewall you already have.** A firewall belongs on a dedicated router or gateway, not on the
+computer that runs your printer. The recommended setups are a **UniFi** gateway, or the **Manual** provider
+with rules applied on your own router. The **nftables** provider is for the narrow case where the Pi is
+*already* the only gateway of an isolated printer network; OctoShield does not recommend turning the
+printer's Pi into a router to use it.
+
 | Provider | Status | Enforcement | Notes |
 |---|---|---|---|
-| **Linux nftables** | Implemented | This host, as the printer's gateway | Dedicated `table inet octoshield`; narrowly scoped root helper via `sudo -n`; kernel-timed maintenance; boot persistence unit. [Docs](docs/providers/nftables.md) |
+| **Linux nftables** | Implemented, **advanced** | This host, only if it already is the printer's gateway | Dedicated `table inet octoshield`; narrowly scoped root helper via `sudo -n`; kernel-timed maintenance; boot persistence unit. [Docs](docs/providers/nftables.md) |
 | **UniFi** (Cloud Gateway Ultra and other zone-based gateways) | Implemented, **not yet hardware-verified** | Your UniFi gateway | Official Integration API (`X-API-KEY`), MAC-based policies covering IPv4+IPv6, native domain blocking. [Docs](docs/providers/unifi.md) |
 | **Manual** | Implemented | Any firewall, by you | Generates nftables, iptables, OpenWrt or plain-text rules for you to apply; status stays "Unverified". [Docs](docs/providers/manual.md) |
 | **Simulated** | Implemented | Nothing | For trying the interface. Invents example traffic on documentation addresses. Always labelled. [Docs](docs/providers/simulated.md) |
@@ -106,7 +117,7 @@ flowchart LR
     API --> MGR["Firewall manager<br/>preview → approve → apply → verify<br/>rollback · deferral · maintenance"]
     MGR --> DB[("SQLite<br/>WAL, migrations,<br/>retention")]
     MON["Monitoring<br/>counters · conntrack · kernel log ·<br/>gateway syslog · DNS log"] --> DB
-    MGR --> STATUS["Status engine<br/>(never over-claims)"]
+    MGR --> STATUS["Status engine"]
   end
   MGR -->|"sudo -n, JSON policy"| HELPER["octoshield-helper<br/>(root, stdlib-only,<br/>validates + renders)"]
   HELPER --> NFT["nftables<br/>table inet octoshield"]

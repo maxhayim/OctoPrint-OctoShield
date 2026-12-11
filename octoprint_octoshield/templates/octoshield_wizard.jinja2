@@ -7,7 +7,7 @@
     <div data-bind="visible: step() === 1">
         <p><strong>Your printer. Your network. Your data.</strong> OctoShield helps you control which servers your 3D printers can talk to, using a firewall you are authorised to manage.</p>
         <ul>
-            <li>An OctoPrint plugin cannot see or block another device's traffic by itself. OctoShield works through a firewall: this host as the printer's gateway (nftables), a UniFi gateway, or rules you apply by hand.</li>
+            <li>An OctoPrint plugin cannot see or block another device's traffic by itself. OctoShield works through a firewall: a UniFi gateway, or rules you apply by hand on your own router (recommended). Linux nftables on this host is an advanced option, only for a Pi that is already the sole gateway of an isolated printer network.</li>
             <li>It never intercepts traffic (no ARP spoofing, DNS poisoning or TLS interception) and never touches printer firmware.</li>
             <li>Nothing is blocked until you preview a policy and approve it. Until then OctoShield only monitors.</li>
             <li>All data stays on this OctoPrint host. No accounts, no cloud, no telemetry.</li>

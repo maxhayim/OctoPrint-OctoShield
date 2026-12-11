@@ -8,7 +8,6 @@ Separates three things the UI must never blur together:
 """
 
 import ipaddress
-import time
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from ..intelligence.classify import Classifier
@@ -101,19 +100,6 @@ def from_netfilter_log(lines: List[str], addr_map: Dict[str, str], known_ids: It
     return out
 
 
-def counter_deltas(current: Dict[str, Dict[str, int]], previous: Dict[str, Dict[str, int]]):
-    """Per-comment deltas; a counter that went backwards was reset (re-apply)."""
-    out = {}
-    for name, cur in current.items():
-        prev = previous.get(name) or {"packets": 0, "bytes": 0}
-        dp = cur["packets"] - (prev.get("packets") or 0)
-        db = cur["bytes"] - (prev.get("bytes") or 0)
-        if dp < 0 or db < 0:
-            dp, db = cur["packets"], cur["bytes"]
-        out[name] = {"packets": dp, "bytes": db}
-    return out
-
-
 def split_counters(counters: Dict[str, Dict[str, int]]) -> Dict[str, Dict[str, Dict[str, int]]]:
     """'pid:kind' comments -> {pid: {kind: {...}}}."""
     out: Dict[str, Dict[str, Dict[str, int]]] = {}
@@ -135,8 +121,3 @@ def enrich(rows: List[Dict[str, Any]], classifier: Classifier, geoip=None,
             info = geoip.lookup(r["remote_ip"])
             r["country"], r["asn"], r["as_org"] = info["country"], info["asn"], info["as_org"]
     return rows
-
-
-def now_bucket(interval: int) -> int:
-    interval = max(10, int(interval))
-    return int(time.time()) // interval * interval

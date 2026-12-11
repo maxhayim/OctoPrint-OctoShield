@@ -60,3 +60,56 @@ def test_webhook_refuses_metadata_address(alerts):
     from octoprint_octoshield.security import ValidationError
     with pytest.raises(ValidationError):
         alerts._webhook({"x": 1}, {"url": "http://169.254.169.254/latest", "secret": ""})
+
+
+class _FakeSMTP:
+    instances = []
+
+    def __init__(self, host, port, timeout=None, context=None):
+        self.calls, self.context = [], context
+        _FakeSMTP.instances.append(self)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def starttls(self, context=None):
+        self.calls.append(("starttls", context))
+
+    def login(self, user, pw):
+        self.calls.append(("login", user))
+
+    def send_message(self, msg):
+        self.calls.append(("send", msg["To"]))
+
+
+def _smtp_alerts(tmp_path):
+    a = Alerts(Database(str(tmp_path / "s.db")), lambda: deep_merge(DEFAULTS, {}))
+    payload = {"title": "t", "detail": "d", "severity": "info", "printer_id": None, "ts": 0}
+    return a, payload
+
+
+def test_smtp_starttls_verifies_the_certificate(monkeypatch, tmp_path):
+    import ssl
+    from octoprint_octoshield.notifications import alerts as mod
+    monkeypatch.setattr(mod.smtplib, "SMTP", _FakeSMTP)
+    a, payload = _smtp_alerts(tmp_path)
+    a._smtp(payload, {"host": "192.168.1.5", "port": 587, "sender": "a@b.c", "recipient": "d@e.f",
+                      "username": "u", "password": "p", "starttls": True})
+    calls = _FakeSMTP.instances[-1].calls
+    ctx = calls[0][1]
+    assert calls[0][0] == "starttls" and isinstance(ctx, ssl.SSLContext)
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    assert ("login", "u") in calls
+
+
+def test_smtp_refuses_password_without_tls(monkeypatch, tmp_path):
+    from octoprint_octoshield.notifications import alerts as mod
+    monkeypatch.setattr(mod.smtplib, "SMTP", _FakeSMTP)
+    a, payload = _smtp_alerts(tmp_path)
+    with pytest.raises(Exception, match="without TLS"):
+        a._smtp(payload, {"host": "192.168.1.5", "port": 25, "sender": "a@b.c", "recipient": "d@e.f",
+                          "username": "u", "password": "p", "starttls": False})
+    assert not any(c[0] == "login" for c in _FakeSMTP.instances[-1].calls)

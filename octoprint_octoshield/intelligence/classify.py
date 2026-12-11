@@ -10,7 +10,6 @@ from typing import Iterable, List, Optional
 NON_ROUTABLE = [ipaddress.ip_network(n) for n in (
     "127.0.0.0/8", "169.254.0.0/16", "224.0.0.0/4", "255.255.255.255/32", "0.0.0.0/8",
     "::1/128", "fe80::/10", "ff00::/8", "::/128")]
-PRIVATE_DEFAULTS = ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7"]
 
 
 class Classifier:
