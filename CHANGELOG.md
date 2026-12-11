@@ -4,7 +4,7 @@ All notable changes to OctoShield are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [0.1.1] — Security fixes (pre-release) — 2026-12-11
+## [0.1.1] — Security fixes — 2026-12-11
 
 Security and honesty fixes after the plugin was rejected from the OctoPrint Plugin Repository
 (OctoPrint/plugins.octoprint.org#1532).

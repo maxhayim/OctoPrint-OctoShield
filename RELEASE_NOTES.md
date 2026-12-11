@@ -1,10 +1,11 @@
-# v0.1.1 — Security fixes (pre-release)
+# v0.1.1 — Security fixes
 
 **Read this first.** OctoShield was submitted to the official OctoPrint Plugin Repository and
 [rejected](https://github.com/OctoPrint/plugins.octoprint.org/pull/1532): the reviewer considered it unsafe and
 advised against installing it. This release fixes the security problems and false claims found in a
 full review afterwards, but it has **not been independently reviewed** and has **not been tested on real
-firewall hardware**. It is a pre-release. A firewall belongs on a dedicated router or gateway; if you use
+firewall hardware**. It is published as the stable release so that everyone on 0.1.0 is offered
+these fixes through OctoPrint's update check. A firewall belongs on a dedicated router or gateway; if you use
 OctoShield, use it with UniFi or the Manual provider, start in Monitor Mode, and read the
 [recovery guide](https://github.com/maxhayim/OctoPrint-OctoShield/blob/main/docs/recovery.md).
 
