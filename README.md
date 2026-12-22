@@ -16,6 +16,8 @@
   <img alt="Firewall hardware: not yet tested" src="https://img.shields.io/badge/firewall%20hardware-not%20yet%20tested-orange">
 </p>
 
+**Website:** [maxhayim.github.io/OctoPrint-OctoShield](https://maxhayim.github.io/OctoPrint-OctoShield/)
+
 OctoShield is network security, firewall management and privacy auditing for 3D printers, native to
 OctoPrint. It shows you what your printers talk to, and blocks what you don't want them to talk to, with
 real firewall rules on a firewall you control.
